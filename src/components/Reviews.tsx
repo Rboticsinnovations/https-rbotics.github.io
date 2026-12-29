@@ -78,14 +78,14 @@ const ReviewForm: React.FC<{ sku: string; onSaved: () => void }> = ({ sku, onSav
 };
 
 const Reviews: React.FC<{ product: ProductItem }> = ({ product }) => {
-    const { currentUser, isAdmin } = useAuth();
+    const { currentUser, isStaff } = useAuth();
     const { refreshProducts } = useShop();
     const [reviews, setReviews] = useState<Review[] | null>(null);
     const [failed, setFailed] = useState(false);
     const [can, setCan] = useState({ canReview: false, reviewed: false });
     const [zoom, setZoom] = useState<string | null>(null);
     const sku = product.sku;
-    const userId = isAdmin ? undefined : currentUser?.id;
+    const userId = isStaff ? undefined : currentUser?.id;
 
     const load = useCallback(() => Promise.all([
         api.get<{ reviews: Review[] }>('/reviews', { params: { sku } }).then(r => { setReviews(r.data.reviews); setFailed(false); }, () => setFailed(true)),
@@ -107,7 +107,7 @@ const Reviews: React.FC<{ product: ProductItem }> = ({ product }) => {
             </div>
             {userId && can.canReview
                 ? <ReviewForm key={sku} sku={sku} onSaved={saved} />
-                : !isAdmin && !(userId && can.reviewed) && <p className="muted small">Bought this product? You can post a review with photos once your order is delivered.</p>}
+                : !isStaff && !(userId && can.reviewed) && <p className="muted small">Bought this product? You can post a review with photos once your order is delivered.</p>}
             {failed ? <p className="muted mb-0">Reviews could not be loaded right now.</p>
                 : reviews === null ? <p className="muted mb-0">Loading reviews…</p>
                 : reviews.length === 0 ? <p className="mb-0">No reviews yet.</p>

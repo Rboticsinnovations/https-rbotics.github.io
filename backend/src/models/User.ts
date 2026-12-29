@@ -7,7 +7,7 @@ const userSchema = new mongoose.Schema(
         // bcrypt hash only — never the plain password. Excluded from queries unless selected with '+password'.
         password: { type: String, required: true, select: false },
         name: { type: String, default: 'Customer', trim: true },
-        role: { type: String, enum: ['user', 'admin'], default: 'user' },
+        role: { type: String, enum: ['user', 'sales', 'admin'], default: 'user' },
         refreshToken: { type: String, select: false },
     },
     { timestamps: true } // adds createdAt / updatedAt

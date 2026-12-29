@@ -3,7 +3,7 @@
  * This is how admin accounts are created — there is no admin configuration in .env.
  *
  * Usage:
- *   npm run create-user -- <email> <password> [name] [user|admin]
+ *   npm run create-user -- <email> <password> [name] [user|sales|admin]
  *   npm run create-user -- admin@example.com "StrongPass123" "Admin Name" admin
  *
  * The password is stored as a bcrypt hash. If the user already exists,
@@ -18,11 +18,11 @@ const [email, password, name = 'Customer', role = 'user'] = process.argv.slice(2
 
 const main = async () => {
     if (!email || !password) {
-        console.error('Usage: npm run create-user -- <email> <password> [name] [user|admin]');
+        console.error('Usage: npm run create-user -- <email> <password> [name] [user|sales|admin]');
         process.exit(1);
     }
-    if (!['user', 'admin'].includes(role)) {
-        console.error(`Invalid role "${role}". Use "user" or "admin".`);
+    if (!['user', 'sales', 'admin'].includes(role)) {
+        console.error(`Invalid role "${role}". Use "user", "sales" or "admin".`);
         process.exit(1);
     }
 

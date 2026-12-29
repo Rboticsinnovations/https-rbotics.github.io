@@ -20,6 +20,14 @@ export const verifyToken = (req: AuthRequest, res: Response, next: NextFunction)
     });
 };
 
+/** Sales users and admins: orders, customer chats and enquiries. */
+export const isStaff = (role?: string) => role === 'admin' || role === 'sales';
+
+export const verifyStaff = (req: AuthRequest, res: Response, next: NextFunction) => {
+    if (!isStaff(req.user?.role)) return res.sendStatus(403);
+    next();
+};
+
 export const verifyAdmin = (req: AuthRequest, res: Response, next: NextFunction) => {
     if (req.user?.role !== 'admin') return res.sendStatus(403);
     next();

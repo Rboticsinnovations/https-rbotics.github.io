@@ -6,7 +6,7 @@ import ChatLog from './ChatLog';
 
 /** Customer chat. Order updates (accepted, rejected, shipped…) arrive here too. */
 const ChatWidget: React.FC<{ onRequestLogin: () => void }> = ({ onRequestLogin }) => {
-    const { isLoggedIn, isAdmin } = useAuth();
+    const { isLoggedIn, isStaff } = useAuth();
     const { messages, unread, chatOpen, setChatOpen, refreshMessages, markMessagesRead, toast } = useShop();
     const open = chatOpen && isLoggedIn;
 
@@ -14,7 +14,7 @@ const ChatWidget: React.FC<{ onRequestLogin: () => void }> = ({ onRequestLogin }
         if (open && unread > 0) markMessagesRead().catch(() => { /* stays unread, tried again on next update */ });
     }, [open, unread, markMessagesRead]);
 
-    if (isAdmin) return null;
+    if (isStaff) return null;
 
     const send = async (text: string) => {
         try {

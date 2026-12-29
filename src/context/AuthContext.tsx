@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import api, { errorMessage, setAccessToken } from '../api';
 
-export type UserRole = 'admin' | 'user' | null;
+export type UserRole = 'admin' | 'sales' | 'user' | null;
 
 export interface AuthUser {
     id: string;
@@ -16,6 +16,8 @@ interface AuthContextType {
     currentUser: AuthUser | null;
     isLoggedIn: boolean;
     isAdmin: boolean;
+    /** Admin or sales user: works in the dashboard instead of shopping. */
+    isStaff: boolean;
     login: (emailOrMobile: string, password: string) => Promise<{ success: boolean; message: string }>;
     register: (name: string, email: string, mobile: string, password: string) => Promise<{ success: boolean; message: string }>;
     logout: () => Promise<void>;
@@ -87,6 +89,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             currentUser,
             isLoggedIn: !!currentUser,
             isAdmin: currentUser?.role === 'admin',
+            isStaff: currentUser?.role === 'admin' || currentUser?.role === 'sales',
             login,
             register,
             logout,

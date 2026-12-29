@@ -7,7 +7,7 @@ import { ALLOWED_CATEGORIES } from '../data/productsData';
 import HeaderSearch from './HeaderSearch';
 
 const Header: React.FC<{ onLoginClick: () => void }> = ({ onLoginClick }) => {
-    const { isLoggedIn, isAdmin, currentUser, logout } = useAuth();
+    const { isLoggedIn, isStaff, currentUser, logout } = useAuth();
     const { cartCount, unread, setChatOpen } = useShop();
     const [menuOpen, setMenuOpen] = useState(false);
     const navigate = useNavigate();
@@ -30,7 +30,7 @@ const Header: React.FC<{ onLoginClick: () => void }> = ({ onLoginClick }) => {
                     <div className="header-actions">
                         {isLoggedIn ? (
                             <>
-                                {isAdmin ? (
+                                {isStaff ? (
                                     <Link to="/admin" className="header-action"><i className="fas fa-chart-line"></i><span>Dashboard</span></Link>
                                 ) : (
                                     <>
@@ -55,7 +55,7 @@ const Header: React.FC<{ onLoginClick: () => void }> = ({ onLoginClick }) => {
                         ) : (
                             <button type="button" className="header-action" onClick={onLoginClick}><i className="fas fa-user"></i><span>Sign in</span></button>
                         )}
-                        {!isAdmin && (
+                        {!isStaff && (
                             <Link to="/cart" className="header-action" onClick={close} aria-label={`Cart, ${cartCount} items`}>
                                 <i className="fas fa-shopping-cart"></i><span className="d-none d-sm-inline">Cart</span>
                                 {cartCount > 0 && <span className="count">{cartCount}</span>}
@@ -71,7 +71,7 @@ const Header: React.FC<{ onLoginClick: () => void }> = ({ onLoginClick }) => {
                 {menuOpen && (
                     <nav className="mobile-menu d-lg-none" aria-label="Menu">
                         <Link to="/products" onClick={close}><i className="fas fa-store"></i>All products</Link>
-                        {isLoggedIn && !isAdmin && <Link to="/orders" onClick={close}><i className="fas fa-box"></i>My orders</Link>}
+                        {isLoggedIn && !isStaff && <Link to="/orders" onClick={close}><i className="fas fa-box"></i>My orders</Link>}
                         <Link to="/#services" onClick={close}><i className="fas fa-cogs"></i>Services</Link>
                         <Link to="/#about" onClick={close}><i className="fas fa-info-circle"></i>About us</Link>
                         <Link to="/#contact" onClick={close}><i className="fas fa-envelope"></i>Contact</Link>

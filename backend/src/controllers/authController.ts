@@ -111,7 +111,7 @@ export const login = async (req: Request, res: Response) => {
 /**
  * POST /api/auth/reset-password  { loginId, newPassword, confirmPassword }
  * Sets a new (hashed) password for the account with this email or mobile number.
- * There is no email/SMS verification, so admin accounts are excluded — reset those with
+ * There is no email/SMS verification, so admin and sales accounts are excluded — reset those with
  * `npm run create-user`. All existing sessions of the account are signed out.
  */
 export const resetPassword = async (req: Request, res: Response) => {
@@ -135,8 +135,8 @@ export const resetPassword = async (req: Request, res: Response) => {
         if (!user) {
             return res.status(404).json({ success: false, message: 'No account found with this email or mobile number' });
         }
-        if (user.role === 'admin') {
-            return res.status(403).json({ success: false, message: 'Admin passwords cannot be reset here. Please contact the site administrator.' });
+        if (user.role !== 'user') {
+            return res.status(403).json({ success: false, message: 'Staff passwords cannot be reset here. Please contact the site administrator.' });
         }
 
         user.password = await bcrypt.hash(newPassword, 10);

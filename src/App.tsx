@@ -34,7 +34,7 @@ function PublicMeta({ path }: { path: string }) {
 }
 
 function AppContent() {
-  const { isLoggedIn, isAdmin } = useAuth();
+  const { isLoggedIn, isStaff } = useAuth();
   const [showLogin, setShowLogin] = useState(false);
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -50,7 +50,7 @@ function AppContent() {
 
   const login = showLogin && !isLoggedIn && <LoginPage onClose={() => setShowLogin(false)} onSuccess={() => setShowLogin(false)} />;
 
-  if (pathname.startsWith('/admin') && isAdmin) {
+  if (pathname.startsWith('/admin') && isStaff) {
     return (
       <Suspense fallback={<p className="p-5 muted">Loading dashboard…</p>}>
         <AdminDashboard onExit={() => navigate('/')} />

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import api, { API_BASE_URL, errorMessage } from '../../api';
+import { useAuth } from '../../context/AuthContext';
 import type { AuthUser } from '../../context/AuthContext';
 import { useShop } from '../../context/useShop';
 import { formatDate } from '../../types';
@@ -30,6 +31,8 @@ const useList = <T extends { id: string }>(url: string, key: string, deleteUrl: 
         : items === null ? <p className="muted">Loading…</p> : null;
     return { items: items ?? [], status, remove };
 };
+
+const ROLE_LABELS = { admin: 'Admin', sales: 'Sales', user: 'Customer' };
 
 const DeleteButton: React.FC<{ onClick: () => void }> = ({ onClick }) => <button type="button" className="btn btn-sm btn-outline-danger" onClick={onClick}>Delete</button>;
 
@@ -67,7 +70,7 @@ export const AdminUsers: React.FC = () => {
                 <tbody>{items.map(u => (
                     <tr key={u.id}>
                         <td className="fw-bold">{u.name}</td><td>{u.email || '-'}</td><td>{u.mobile || '-'}</td>
-                        <td><span className={`pill ${u.role === 'admin' ? '' : 'off'}`}>{u.role === 'admin' ? 'Admin' : 'Customer'}</span></td>
+                        <td><span className={`pill ${u.role === 'user' ? 'off' : ''}`}>{ROLE_LABELS[u.role ?? 'user']}</span></td>
                         <td className="text-nowrap">{formatDate(u.joinedAt)}</td>
                         <td className="text-end">{u.role !== 'admin' && <DeleteButton onClick={() => remove(u.id, `Delete the account of ${u.name}? This cannot be undone.`)} />}</td>
                     </tr>
@@ -78,6 +81,7 @@ export const AdminUsers: React.FC = () => {
 };
 
 export const AdminEnquiries: React.FC = () => {
+    const { isAdmin } = useAuth();
     const { items, status, remove } = useList<Enquiry>('/enquiries', 'enquiries', '/enquiries');
     if (status) return status;
     if (!items.length) return <div className="panel"><EmptyState icon="fa-envelope-open" title="No enquiries yet">Messages from the contact form appear here.</EmptyState></div>;
@@ -89,7 +93,7 @@ export const AdminEnquiries: React.FC = () => {
                     <p className="my-2" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{e.message}</p>
                     <div className="d-flex flex-wrap gap-3 align-items-center small">
                         <span>{e.name}</span><a href={`mailto:${e.email}?subject=${encodeURIComponent(`Re: ${e.subject}`)}`}>{e.email}</a>{e.mobile && <a href={`tel:${e.mobile}`}>{e.mobile}</a>}
-                        <span className="ms-auto"><DeleteButton onClick={() => remove(e.id, 'Delete this enquiry?')} /></span>
+                        {isAdmin && <span className="ms-auto"><DeleteButton onClick={() => remove(e.id, 'Delete this enquiry?')} /></span>}
                     </div>
                 </article>
             ))}

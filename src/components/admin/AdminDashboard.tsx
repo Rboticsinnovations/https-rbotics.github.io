@@ -10,16 +10,17 @@ import AdminOrders from './AdminOrders';
 import AdminProducts from './AdminProducts';
 
 const TABS = [
-    { id: 'orders', label: 'Orders', icon: 'fa-box' },
-    { id: 'products', label: 'Products and stock', icon: 'fa-warehouse' },
-    { id: 'chats', label: 'Customer chats', icon: 'fa-comments' },
-    { id: 'reviews', label: 'Reviews', icon: 'fa-star' },
-    { id: 'users', label: 'Customers', icon: 'fa-users' },
-    { id: 'enquiries', label: 'Contact enquiries', icon: 'fa-envelope' },
+    { id: 'orders', label: 'Orders', icon: 'fa-box', adminOnly: false },
+    { id: 'products', label: 'Products and stock', icon: 'fa-warehouse', adminOnly: true },
+    { id: 'chats', label: 'Customer chats', icon: 'fa-comments', adminOnly: false },
+    { id: 'reviews', label: 'Reviews', icon: 'fa-star', adminOnly: true },
+    { id: 'users', label: 'Customers', icon: 'fa-users', adminOnly: true },
+    { id: 'enquiries', label: 'Contact enquiries', icon: 'fa-envelope', adminOnly: false },
 ] as const;
 
 const AdminDashboard: React.FC<{ onExit: () => void }> = ({ onExit }) => {
-    const { logout } = useAuth();
+    const { logout, isAdmin, currentUser } = useAuth();
+    const tabs = TABS.filter(t => isAdmin || !t.adminOnly);
     const [tab, setTab] = useState<(typeof TABS)[number]['id']>('orders');
     const [orders, setOrders] = useState<Order[] | null>(null);
     const [threads, setThreads] = useState<Thread[] | null>(null);
@@ -46,8 +47,8 @@ const AdminDashboard: React.FC<{ onExit: () => void }> = ({ onExit }) => {
     return (
         <div className="admin">
             <nav className="admin-side" aria-label="Dashboard">
-                <div className="title">RBOTICS dashboard</div>
-                {TABS.map(t => (
+                <div className="title">RBOTICS {isAdmin ? 'admin' : 'sales'}<div className="tiny fw-normal text-truncate">{currentUser?.email}</div></div>
+                {tabs.map(t => (
                     <button key={t.id} type="button" className={tab === t.id ? 'active' : ''} aria-current={tab === t.id ? 'page' : undefined} onClick={() => setTab(t.id)}>
                         <i className={`fas ${t.icon}`} aria-hidden="true"></i>{t.label}
                         {!!counts[t.id] && <span className="count">{counts[t.id]}</span>}

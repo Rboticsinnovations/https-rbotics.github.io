@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import { Response } from 'express';
 import mongoose from 'mongoose';
-import { AuthRequest } from '../middleware/auth';
+import { AuthRequest, isStaff } from '../middleware/auth';
 import { NEXT_STATUSES, Order, OrderStatus, toPublicOrder } from '../models/Order';
 import { notifyCustomer } from '../models/Message';
 import { Product } from '../models/Product';
@@ -114,7 +114,7 @@ export const listAllOrders = async (_req: AuthRequest, res: Response) => {
 export const getOrder = async (req: AuthRequest, res: Response) => {
     const id = str(req.params.id);
     const order = mongoose.isValidObjectId(id) ? await Order.findById(id).lean() : null;
-    if (!order || (req.user.role !== 'admin' && String(order.user) !== req.user.userId)) throw new HttpError(404, 'Order not found');
+    if (!order || (!isStaff(req.user.role) && String(order.user) !== req.user.userId)) throw new HttpError(404, 'Order not found');
     res.json({ order: toPublicOrder(order) });
 };
 
@@ -158,7 +158,7 @@ const statusMessage = (order: any, to: OrderStatus, note: string): string => {
     return `${base[to]}${needsNote ? ` Note from us: ${note}` : ''}`;
 };
 
-/** PATCH /api/orders/:id/status  { status, note?, courier?, trackingId? } (admin) - messages the customer every time. */
+/** PATCH /api/orders/:id/status  { status, note?, courier?, trackingId? } (sales, admin) - messages the customer every time. */
 export const updateOrderStatus = async (req: AuthRequest, res: Response) => {
     const id = str(req.params.id);
     const to = str(req.body.status) as OrderStatus;

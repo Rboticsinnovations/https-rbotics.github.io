@@ -35,7 +35,7 @@ const loadCart = (key: string): Saved[] => {
 };
 
 export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-    const { currentUser, isAdmin } = useAuth();
+    const { currentUser, isStaff } = useAuth();
     const cartKey = currentUser ? `rbotics_cart_${currentUser.email || currentUser.mobile}` : GUEST_CART;
 
     const [products, setProducts] = useState<ProductItem[]>(INITIAL_PRODUCTS);
@@ -56,7 +56,7 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
     usePolling(refreshProducts, live ? 60_000 : 8_000);
 
     const userId = currentUser?.id;
-    const hasInbox = !!userId && !isAdmin;
+    const hasInbox = !!userId && !isStaff;
     const refreshMessages = useCallback(async () => {
         const res = await api.get<{ messages: ChatMessage[] }>('/messages');
         setMessageState({ userId, list: res.data.messages });
