@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { AuthRequest } from '../middleware/auth';
 import { Product, toPublicProduct } from '../models/Product';
 import { HttpError, num, str } from '../utils/input';
 
@@ -53,17 +54,18 @@ export const listProducts = async (_req: Request, res: Response) => {
     res.json({ products: products.map(toPublicProduct) });
 };
 
-/** GET /api/products/all - including hidden ones (admin). */
+/** GET /api/products/all - including hidden ones (sales, admin). */
 export const listAllProducts = async (_req: Request, res: Response) => {
     const products = await Product.find().sort({ createdAt: -1, _id: 1 }).lean();
     res.json({ products: products.map(toPublicProduct) });
 };
 
+/** POST /api/products - a new product stays hidden from the shop until an admin shows it. */
 export const createProduct = async (req: Request, res: Response) => {
     const sku = str(req.body.sku, 60);
     if (!/^[\w.-]+$/.test(sku)) throw new HttpError(400, 'SKU can contain letters, numbers, dots, dashes and underscores only');
     if (await Product.exists({ sku })) throw new HttpError(409, `SKU ${sku} is already used by another product`);
-    const product = await Product.create({ ...readProduct(req.body), sku, stock: readStock(req.body.stock) });
+    const product = await Product.create({ ...readProduct(req.body), isVisible: req.body.isVisible === true, sku, stock: readStock(req.body.stock) });
     res.status(201).json({ product: toPublicProduct(product) });
 };
 
@@ -76,8 +78,9 @@ export const updateProduct = async (req: Request, res: Response) => {
     res.json({ product: toPublicProduct(product) });
 };
 
-/** PATCH /api/products/:sku  { stock?, isVisible? } - quick changes from the product table. */
-export const patchProduct = async (req: Request, res: Response) => {
+/** PATCH /api/products/:sku  { stock?, isVisible? } - quick changes from the product table. Sales users can change stock only. */
+export const patchProduct = async (req: AuthRequest, res: Response) => {
+    if (req.user.role !== 'admin' && Object.keys(req.body).some((key) => key !== 'stock')) throw new HttpError(403, 'Sales users can change stock only');
     const update: Record<string, unknown> = {};
     if (req.body.stock !== undefined) update.stock = readStock(req.body.stock);
     if (typeof req.body.isVisible === 'boolean') update.isVisible = req.body.isVisible;

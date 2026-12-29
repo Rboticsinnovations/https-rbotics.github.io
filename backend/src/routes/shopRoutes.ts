@@ -23,10 +23,10 @@ router.use((req, _res, next) => {
 router.use(requireDb);
 
 router.get('/products', products.listProducts);
-router.get('/products/all', admin, products.listAllProducts);
+router.get('/products/all', staff, products.listAllProducts);
 router.post('/products', admin, products.createProduct);
 router.put('/products/:sku', admin, products.updateProduct);
-router.patch('/products/:sku', admin, products.patchProduct);
+router.patch('/products/:sku', staff, products.patchProduct);
 router.delete('/products/:sku', admin, products.deleteProduct);
 
 router.get('/orders', staff, orders.listAllOrders);

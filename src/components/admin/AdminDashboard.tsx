@@ -11,7 +11,7 @@ import AdminProducts from './AdminProducts';
 
 const TABS = [
     { id: 'orders', label: 'Orders', icon: 'fa-box', adminOnly: false },
-    { id: 'products', label: 'Products and stock', icon: 'fa-warehouse', adminOnly: true },
+    { id: 'products', label: 'Products and stock', icon: 'fa-warehouse', adminOnly: false },
     { id: 'chats', label: 'Customer chats', icon: 'fa-comments', adminOnly: false },
     { id: 'reviews', label: 'Reviews', icon: 'fa-star', adminOnly: true },
     { id: 'users', label: 'Customers', icon: 'fa-users', adminOnly: true },

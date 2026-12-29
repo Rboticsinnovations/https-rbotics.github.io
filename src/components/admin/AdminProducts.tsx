@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import api, { errorMessage } from '../../api';
+import { useAuth } from '../../context/AuthContext';
 import { useShop } from '../../context/useShop';
 import { ALLOWED_CATEGORIES } from '../../data/productsData';
 import type { ProductItem } from '../../data/productsData';
@@ -44,13 +45,13 @@ const ProductDialog: React.FC<{ product?: ProductItem; onClose: () => void; onSa
         e.preventDefault();
         setBusy(true);
         const body = {
-            ...form, images: lines(form.images), features: lines(form.features), packageIncludes: lines(form.packageIncludes), isVisible: product?.isVisible !== false,
+            ...form, images: lines(form.images), features: lines(form.features), packageIncludes: lines(form.packageIncludes), isVisible: !!product && product.isVisible !== false, // new products start hidden
             // Left out when unchanged, so saving can't undo orders placed while this form was open
             stock: product && form.stock === initial.stock ? undefined : form.stock,
         };
         try {
             await (product ? api.put(`/products/${encodeURIComponent(product.sku)}`, body) : api.post('/products', body));
-            toast(product ? 'Product saved' : 'Product added');
+            toast(product ? 'Product saved' : 'Product added. It is hidden until you click Show.');
             onSaved();
         } catch (err) {
             setError(errorMessage(err));
@@ -73,6 +74,7 @@ const ProductDialog: React.FC<{ product?: ProductItem; onClose: () => void; onSa
                             : <input id={`p-${f.name}`} className="form-control" value={form[f.name]} disabled={f.name === 'sku' && !!product} onChange={e => setForm({ ...form, [f.name]: e.target.value })} {...f.props} />}
                     </div>
                 ))}
+                {!product && <div className="col-12 muted small">New products are hidden from customers. Click Show in the product list when it is ready to sell.</div>}
                 {error && <div className="col-12"><div className="notice bad" role="alert">{error}</div></div>}
                 <div className="col-12 d-flex justify-content-end gap-2">
                     <button type="button" className="btn btn-light" onClick={onClose}>Cancel</button>
@@ -94,6 +96,7 @@ const StockEditor: React.FC<{ product: ProductItem; onSave: (stock: number) => P
 };
 
 const AdminProducts: React.FC = () => {
+    const { isAdmin } = useAuth(); // sales users can change stock only
     const { toast, refreshProducts } = useShop();
     const [products, setProducts] = useState<ProductItem[] | null>(null);
     const [error, setError] = useState('');
@@ -133,22 +136,22 @@ const AdminProducts: React.FC = () => {
             <div className="d-flex flex-wrap gap-2 mb-3">
                 <input type="search" className="form-control" style={{ maxWidth: 300 }} placeholder="Search name or SKU" aria-label="Search products" value={search} onChange={e => setSearch(e.target.value)} />
                 <select className="form-select w-auto" aria-label="Filter by stock" value={filter} onChange={e => setFilter(e.target.value as typeof filter)}><option value="all">All stock levels</option><option value="low">Low stock</option><option value="out">Out of stock</option></select>
-                <button type="button" className="btn btn-primary ms-sm-auto" onClick={() => setEditing({})}><i className="fas fa-plus me-2"></i>Add product</button>
+                {isAdmin && <button type="button" className="btn btn-primary ms-sm-auto" onClick={() => setEditing({})}><i className="fas fa-plus me-2"></i>Add product</button>}
             </div>
             <div className="panel p-0 table-responsive">
                 <table className="table data-table">
-                    <thead><tr><th>Product</th><th>Price</th><th>Stock</th><th></th></tr></thead>
+                    <thead><tr><th>Product</th><th>Price</th><th>Stock</th>{isAdmin && <th></th>}</tr></thead>
                     <tbody>
                         {list.map(p => (
                             <tr key={p.sku}>
                                 <td style={{ minWidth: 280 }}><div className="d-flex gap-3 align-items-center"><ProductPhoto product={p} small /><div><strong style={{ color: 'var(--ink)' }}>{p.name}</strong><div className="muted tiny">{p.sku}, {p.category}</div>{p.isVisible === false && <span className="pill off">Hidden from shop</span>}</div></div></td>
                                 <td className="text-nowrap">{rupees(p.price)}</td>
                                 <td><StockEditor product={p} onSave={stock => run(api.patch(url(p), { stock }), 'Stock updated')} /></td>
-                                <td className="text-end text-nowrap">
+                                {isAdmin && <td className="text-end text-nowrap">
                                     <button type="button" className="btn btn-sm btn-outline-primary me-1" onClick={() => setEditing({ product: p })}>Edit</button>
                                     <button type="button" className="btn btn-sm btn-light me-1" onClick={() => run(api.patch(url(p), { isVisible: p.isVisible === false }), p.isVisible === false ? 'Product is visible in the shop' : 'Product is hidden from the shop')}>{p.isVisible === false ? 'Show' : 'Hide'}</button>
                                     <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => { if (window.confirm(`Delete "${p.name}"? This cannot be undone.`)) run(api.delete(url(p)), 'Product deleted'); }}>Delete</button>
-                                </td>
+                                </td>}
                             </tr>
                         ))}
                         {list.length === 0 && <tr><td colSpan={4} className="text-center muted py-5">No products match.</td></tr>}
