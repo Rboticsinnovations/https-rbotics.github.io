@@ -8,8 +8,8 @@ interface LoginPageProps {
 }
 
 const LoginPage: React.FC<LoginPageProps> = ({ onClose, onSuccess }) => {
-    const { login, register, resetPassword } = useAuth();
-    const [mode, setMode] = useState<'login' | 'register' | 'forgot_pwd'>('login');
+    const { login, register } = useAuth();
+    const [mode, setMode] = useState<'login' | 'register'>('login');
 
     // Login: can enter email or mobile
     const [loginId, setLoginId] = useState('');
@@ -21,11 +21,6 @@ const LoginPage: React.FC<LoginPageProps> = ({ onClose, onSuccess }) => {
     const [regMobile, setRegMobile] = useState('');
     const [regPassword, setRegPassword] = useState('');
     const [regConfirm, setRegConfirm] = useState('');
-
-    // Forgot password fields
-    const [resetId, setResetId] = useState('');
-    const [resetPassword1, setResetPassword1] = useState('');
-    const [resetConfirm, setResetConfirm] = useState('');
 
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
@@ -88,32 +83,6 @@ const LoginPage: React.FC<LoginPageProps> = ({ onClose, onSuccess }) => {
             } else {
                 setError(res.message);
             }
-        } else if (mode === 'forgot_pwd') {
-            if (!resetId.trim()) {
-                setError('Please enter your email address or mobile number.');
-                setLoading(false);
-                return;
-            }
-            const pwError = checkNewPassword(resetPassword1, resetConfirm);
-            if (pwError) {
-                setError(pwError);
-                setLoading(false);
-                return;
-            }
-            const res = await resetPassword(resetId.trim(), resetPassword1, resetConfirm);
-            if (res.success) {
-                setSuccess(res.message);
-                // Back to sign-in with the account pre-filled
-                setTimeout(() => {
-                    setLoginId(resetId.trim());
-                    setLoginPassword('');
-                    setResetPassword1('');
-                    setResetConfirm('');
-                    setMode('login');
-                }, 1500);
-            } else {
-                setError(res.message);
-            }
         }
         setLoading(false);
     };
@@ -171,10 +140,10 @@ const LoginPage: React.FC<LoginPageProps> = ({ onClose, onSuccess }) => {
                         <i className="fas fa-robot" style={{ color: '#fff', fontSize: '1.5rem' }}></i>
                     </div>
                     <h2 style={{ color: '#e2e8f0', fontSize: '1.5rem', marginBottom: '0.3rem', fontFamily: 'Montserrat, sans-serif' }}>
-                        {mode === 'login' ? 'Welcome Back' : mode === 'register' ? 'Create Account' : 'Reset Password'}
+                        {mode === 'login' ? 'Welcome Back' : 'Create Account'}
                     </h2>
                     <p style={{ color: '#64748b', fontSize: '0.875rem' }}>
-                        {mode === 'login' ? 'Sign in to your Rbotics account' : mode === 'register' ? 'Join the Rbotics community' : 'Enter your email to reset password'}
+                        {mode === 'login' ? 'Sign in to your Rbotics account' : 'Join the Rbotics community'}
                     </p>
                 </div>
 
@@ -244,59 +213,12 @@ const LoginPage: React.FC<LoginPageProps> = ({ onClose, onSuccess }) => {
                                 />
                             </Field>
                             
-                            <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', marginBottom: '1.5rem', fontSize: '0.85rem' }}>
-                                <button type="button" className="btn btn-link p-0 text-decoration-none" style={{ color: '#3b82f6' }} onClick={() => {setMode('forgot_pwd'); clearErrors();}}>
-                                    Forgot Password?
-                                </button>
-                            </div>
+                            <p style={{ color: '#94a3b8', marginBottom: '1.5rem', fontSize: '0.85rem' }}>
+                                Forgot your password? Please contact us to reset it.
+                            </p>
                         </>
                     )}
 
-
-                    
-                    {/* ── FORGOT PASSWORD ───────────────────────── */}
-                    {mode === 'forgot_pwd' && (
-                        <>
-                            <Field label="Email or Mobile Number" icon="fa-user-circle">
-                                <input
-                                    type="text" required
-                                    value={resetId}
-                                    onChange={e => { setResetId(e.target.value); clearErrors(); }}
-                                    placeholder="you@example.com or 9876543210"
-                                    autoComplete="username"
-                                    style={inputStyle}
-                                />
-                            </Field>
-
-                            <Field label="New Password" icon="fa-lock">
-                                <PasswordInput
-                                    value={resetPassword1}
-                                    onChange={v => { setResetPassword1(v); clearErrors(); }}
-                                    placeholder="Create a strong password"
-                                    autoComplete="new-password"
-                                />
-                            </Field>
-                            <PasswordChecklist password={resetPassword1} />
-
-                            <Field label="Confirm New Password" icon="fa-lock" last>
-                                <PasswordInput
-                                    value={resetConfirm}
-                                    onChange={v => { setResetConfirm(v); clearErrors(); }}
-                                    placeholder="Repeat new password"
-                                    autoComplete="new-password"
-                                />
-                                <MatchHint password={resetPassword1} confirm={resetConfirm} />
-                            </Field>
-
-                            <SubmitButton loading={loading} icon="fa-key" label="Update Password" />
-
-                            <div style={{ textAlign: 'center', margin: '1rem 0 0.5rem' }}>
-                                <button type="button" className="btn btn-link p-0 text-decoration-none" style={{ color: '#94a3b8', fontSize: '0.85rem' }} onClick={() => {setMode('login'); clearErrors();}}>
-                                    Back to sign in
-                                </button>
-                            </div>
-                        </>
-                    )}
 
                     {/* ── SIGN UP ─────────────────────────────── */}
                     {mode === 'register' && (
@@ -369,7 +291,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onClose, onSuccess }) => {
     );
 };
 
-/* ── Submit button (shared by sign in / register / reset) ── */
+/* ── Submit button (shared by sign in / register) ── */
 const SubmitButton: React.FC<{ loading: boolean; icon: string; label: string }> = ({ loading, icon, label }) => (
     <button
         type="submit"
