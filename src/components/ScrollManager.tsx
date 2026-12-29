@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { motion, useScroll, useSpring, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 
 /**
  * Handles scrolling on navigation:
@@ -29,25 +29,6 @@ export const ScrollManager: React.FC = () => {
     }, [pathname, hash]);
 
     return null;
-};
-
-/** Thin progress bar under the header showing how far the page is scrolled. */
-export const ScrollProgressBar: React.FC = () => {
-    const { scrollYProgress } = useScroll();
-    const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 25, restDelta: 0.001 });
-    return (
-        <motion.div
-            aria-hidden="true"
-            style={{
-                scaleX,
-                transformOrigin: '0% 50%',
-                position: 'fixed', top: 0, left: 0, right: 0,
-                height: '3px',
-                background: 'linear-gradient(90deg, #3b82f6, #06b6d4)',
-                zIndex: 1100,
-            }}
-        />
-    );
 };
 
 /** Floating button that appears after scrolling down and smoothly returns to the top. */

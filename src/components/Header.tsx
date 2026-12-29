@@ -1,280 +1,101 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import logoBg from '../assets/rbotics-logo-removebg.png';
+import React, { useState } from 'react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import logo from '../assets/rbotics-logo-removebg.png';
 import { useAuth } from '../context/AuthContext';
+import { useShop } from '../context/useShop';
 import { ALLOWED_CATEGORIES } from '../data/productsData';
 import HeaderSearch from './HeaderSearch';
 
-interface HeaderProps {
-    onLoginClick: () => void;
-    onAdminClick: () => void;
-    onCartClick: () => void;
-}
-
-const Header: React.FC<HeaderProps> = ({ onLoginClick, onAdminClick, onCartClick }) => {
-    const [isOpen, setIsOpen] = useState(false);
-    const [activeLink, setActiveLink] = useState('');
+const Header: React.FC<{ onLoginClick: () => void }> = ({ onLoginClick }) => {
     const { isLoggedIn, isAdmin, currentUser, logout } = useAuth();
-    const location = useLocation();
+    const { cartCount, unread, setChatOpen } = useShop();
+    const [menuOpen, setMenuOpen] = useState(false);
     const navigate = useNavigate();
-    const cartKey = `rbotics_cart_${currentUser?.email || 'guest'}`;
-    const [cartCount, setCartCount] = useState<number>(0);
+    const close = () => setMenuOpen(false);
 
-    useEffect(() => {
-        const updateCart = () => {
-            try {
-                const cart = JSON.parse(localStorage.getItem(cartKey) || '[]');
-                const total = cart.reduce((sum: number, item: { quantity?: number }) => sum + (item.quantity || 1), 0);
-                setCartCount(total);
-            } catch {
-                setCartCount(0);
-            }
-        };
-
-        // Run immediately to load cart for this user
-        updateCart();
-
-        window.addEventListener('cart-updated', updateCart);
-        return () => window.removeEventListener('cart-updated', updateCart);
-    }, [cartKey]);
-
-    useEffect(() => {
-        if (location.pathname !== '/') {
-            setActiveLink(location.pathname);
-            return;
-        }
-
-        const sections = ['home', 'services', 'about', 'contact'];
-        const handleScroll = () => {
-            const scrollPos = window.scrollY + 140;
-            for (let i = sections.length - 1; i >= 0; i--) {
-                const el = document.getElementById(sections[i]);
-                if (el) {
-                    const top = el.offsetTop;
-                    if (scrollPos >= top) {
-                        setActiveLink(`#${sections[i]}`);
-                        break;
-                    }
-                }
-            }
-        };
-
-        window.addEventListener('scroll', handleScroll, { passive: true });
-        handleScroll();
-        return () => window.removeEventListener('scroll', handleScroll);
-    }, [location.pathname]);
-
-    const toggleMenu = () => setIsOpen(!isOpen);
-
-    const handleNavClick = (hashOrPath: string) => {
-        setIsOpen(false);
-        if (hashOrPath.startsWith('#')) {
-            if (location.pathname !== '/') {
-                navigate('/' + hashOrPath);
-            } else {
-                const el = document.getElementById(hashOrPath.substring(1));
-                if (el) el.scrollIntoView({ behavior: 'smooth' });
-            }
-        } else {
-            navigate(hashOrPath);
-        }
+    const signOut = async () => {
+        close();
+        setChatOpen(false);
+        await logout();
+        navigate('/');
     };
 
-    const navItems = [
-        { label: 'Home', path: '#home' },
-        { label: 'Products', path: '/products', isDropdown: true },
-        { label: 'Services', path: '#services' },
-        { label: 'About', path: '#about' },
-        { label: 'Contact', path: '#contact' },
-    ];
-
     return (
-        <header className="fixed-top bg-white shadow-sm">
-            <div className="container-fluid px-lg-5 py-2">
-                <div className="d-flex justify-content-between align-items-center">
-                    {/* .brand-logo gets smaller on narrow phones (index.css) so the icons stay on screen */}
-                    <Link to="/" className="navbar-brand d-flex align-items-center me-2 me-lg-4">
-                        <img src={logoBg} alt="RBOTICS Innovations logo" className="brand-logo" />
-                    </Link>
+        <header className="site-header">
+            <div className="container-xl">
+                <div className="header-main">
+                    <Link to="/" onClick={close}><img src={logo} alt="RBOTICS Innovations" className="brand-logo" /></Link>
+                    <div className="header-search d-none d-lg-block"><HeaderSearch /></div>
 
-                    <div className="d-none d-lg-block mx-5" style={{ width: '250px' }}>
-                        <HeaderSearch />
-                    </div>
-
-                    <nav className="d-none d-lg-flex gap-5 align-items-center fw-medium text-nowrap flex-grow-1 justify-content-center">
-                        {navItems.map((item) => (
-                            item.isDropdown ? (
-                                <div className="dropdown" key={item.label}>
-                                    <Link
-                                        to={item.path}
-                                        className={`text-decoration-none text-dark nav-link-custom ${activeLink === item.path ? 'active' : ''}`}
-                                        onMouseEnter={(e) => {
-                                            const dropdownMenu = e.currentTarget.nextElementSibling;
-                                            if (dropdownMenu) dropdownMenu.classList.add('show');
-                                        }}
-                                        onMouseLeave={(e) => {
-                                            const dropdownMenu = e.currentTarget.nextElementSibling;
-                                            if (dropdownMenu) dropdownMenu.classList.remove('show');
-                                        }}
-                                        style={{ paddingBottom: '15px' }} // to keep hover active slightly below
-                                    >
-                                        {item.label} <i className="fas fa-chevron-down ms-1" style={{ fontSize: '0.7em' }}></i>
-                                    </Link>
-                                    <ul 
-                                        className="dropdown-menu shadow-sm border-0 mt-0" 
-                                        style={{ minWidth: '250px', top: '100%', left: '0' }}
-                                        onMouseEnter={(e) => e.currentTarget.classList.add('show')}
-                                        onMouseLeave={(e) => e.currentTarget.classList.remove('show')}
-                                    >
-                                        {ALLOWED_CATEGORIES.map(cat => (
-                                            <li key={cat}>
-                                                <Link className="dropdown-item py-2 text-wrap" to="/products" state={{ category: cat }}>
-                                                    {cat}
-                                                </Link>
-                                            </li>
-                                        ))}
+                    <div className="header-actions">
+                        {isLoggedIn ? (
+                            <>
+                                {isAdmin ? (
+                                    <Link to="/admin" className="header-action"><i className="fas fa-chart-line"></i><span>Dashboard</span></Link>
+                                ) : (
+                                    <>
+                                        <button type="button" className="header-action" onClick={() => setChatOpen(true)} aria-label={`Messages, ${unread} unread`}>
+                                            <i className="fas fa-bell"></i><span className="d-none d-sm-inline">Messages</span>
+                                            {unread > 0 && <span className="count">{unread}</span>}
+                                        </button>
+                                        <Link to="/orders" className="header-action d-none d-sm-flex"><i className="fas fa-box"></i><span>Orders</span></Link>
+                                    </>
+                                )}
+                                <div className="dropdown d-none d-lg-block">
+                                    <button type="button" className="header-action" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i className="fas fa-user-circle"></i>
+                                        <span className="text-truncate" style={{ maxWidth: 90 }}>{currentUser?.name?.split(' ')[0] || 'Account'}</span>
+                                    </button>
+                                    <ul className="dropdown-menu dropdown-menu-end">
+                                        <li className="px-3 py-1 small muted">{currentUser?.email || currentUser?.mobile}</li>
+                                        <li><button type="button" className="dropdown-item" onClick={signOut}><i className="fas fa-sign-out-alt me-2"></i>Sign out</button></li>
                                     </ul>
                                 </div>
-                            ) : (
-                                <button
-                                    key={item.label}
-                                    onClick={() => handleNavClick(item.path)}
-                                    className={`btn btn-link text-decoration-none text-dark nav-link-custom p-0 ${activeLink === item.path ? 'active' : ''}`}
-                                >
-                                    {item.label}
-                                </button>
-                            )
-                        ))}
-                    </nav>
-
-                    <div className="d-flex align-items-center gap-3 ms-2 ms-lg-4 flex-shrink-0">
-                        {isAdmin && (
-                            <button
-                                onClick={onAdminClick}
-                                title="Admin Dashboard"
-                                style={{
-                                    background: 'linear-gradient(135deg, #3b82f6, #06b6d4)',
-                                    border: 'none', borderRadius: '8px',
-                                    padding: '0.4rem 0.85rem',
-                                    color: '#fff', cursor: 'pointer',
-                                    fontSize: '0.8rem', fontWeight: 600,
-                                    display: 'flex', alignItems: 'center', gap: '0.4rem',
-                                }}
-                            >
-                                <i className="fas fa-shield-alt"></i>
-                                <span className="d-none d-xl-inline">Dashboard</span>
-                            </button>
-                        )}
-
-                        {isLoggedIn ? (
-                            <div className="dropdown">
-                                <button
-                                    className="btn p-0 border-0 d-flex align-items-center gap-2"
-                                    id="userDropdown"
-                                    data-bs-toggle="dropdown"
-                                    aria-expanded="false"
-                                    style={{ background: 'none' }}
-                                >
-                                    <div style={{
-                                        width: '36px', height: '36px',
-                                        background: 'linear-gradient(135deg, #3b82f6, #06b6d4)',
-                                        borderRadius: '50%',
-                                        display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                        color: '#fff', fontWeight: 700, fontSize: '0.875rem',
-                                    }}>
-                                        {currentUser?.name?.charAt(0).toUpperCase()}
-                                    </div>
-                                </button>
-                                <ul className="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="userDropdown" style={{ minWidth: '180px' }}>
-                                    <li><span className="dropdown-item-text fw-bold text-dark small">{currentUser?.name}</span></li>
-                                    <li><span className="dropdown-item-text text-muted small">{currentUser?.email}</span></li>
-                                    <li><hr className="dropdown-divider" /></li>
-                                    {isAdmin && (
-                                        <li>
-                                            <button className="dropdown-item" onClick={onAdminClick}>
-                                                <i className="fas fa-shield-alt me-2 text-primary"></i> Admin Dashboard
-                                            </button>
-                                        </li>
-                                    )}
-                                    <li>
-                                        <button className="dropdown-item text-danger" onClick={logout}>
-                                            <i className="fas fa-sign-out-alt me-2"></i> Logout
-                                        </button>
-                                    </li>
-                                </ul>
-                            </div>
+                            </>
                         ) : (
-                            <button
-                                onClick={onLoginClick}
-                                className="text-dark text-decoration-none btn p-0 border-0"
-                                style={{ background: 'none' }}
-                                title="Login / Register"
-                            >
-                                <i className="fas fa-user fs-4"></i>
-                            </button>
+                            <button type="button" className="header-action" onClick={onLoginClick}><i className="fas fa-user"></i><span>Sign in</span></button>
                         )}
-
-                        <button
-                            type="button"
-                            onClick={onCartClick}
-                            className="btn p-0 border-0 text-dark position-relative"
-                            title="Shopping Cart"
-                            style={{ background: 'none' }}
-                        >
-                            <i className="fas fa-shopping-cart fs-4"></i>
-                            <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style={{ fontSize: '0.7rem', padding: '0.35em 0.5em' }}>
-                                {cartCount}
-                            </span>
-                        </button>
-
-                        <button
-                            className="navbar-toggler d-lg-none border-0 ms-1 px-1"
-                            type="button"
-                            onClick={toggleMenu}
-                            aria-label="Toggle navigation"
-                        >
-                            <i className={`fas ${isOpen ? 'fa-times' : 'fa-bars'} fs-3`}></i>
+                        {!isAdmin && (
+                            <Link to="/cart" className="header-action" onClick={close} aria-label={`Cart, ${cartCount} items`}>
+                                <i className="fas fa-shopping-cart"></i><span className="d-none d-sm-inline">Cart</span>
+                                {cartCount > 0 && <span className="count">{cartCount}</span>}
+                            </Link>
+                        )}
+                        <button type="button" className="header-action d-lg-none" onClick={() => setMenuOpen(o => !o)} aria-expanded={menuOpen} aria-label="Menu">
+                            <i className={`fas ${menuOpen ? 'fa-times' : 'fa-bars'}`}></i>
                         </button>
                     </div>
                 </div>
+                <div className="d-lg-none pb-2"><HeaderSearch onDone={close} /></div>
 
-                {isOpen && (
-                    <div className="d-lg-none mt-3 border-top pt-3">
-                        <div className="mb-3">
-                            <HeaderSearch onDone={() => setIsOpen(false)} />
-                        </div>
-                        <div className="d-flex flex-column gap-3 align-items-center">
-                            {navItems.map((item) => (
-                                <button
-                                    key={item.label}
-                                    onClick={() => handleNavClick(item.path)}
-                                    className={`btn btn-link text-decoration-none text-dark fw-bold ${activeLink === item.path ? 'text-primary' : ''}`}
-                                >
-                                    {item.label}
-                                </button>
-                            ))}
-                            <button className="btn btn-outline-dark btn-sm d-flex align-items-center gap-2" onClick={() => { onCartClick(); setIsOpen(false); }}>
-                                <i className="fas fa-shopping-cart"></i> Cart ({cartCount})
-                            </button>
-                            {!isLoggedIn && (
-                                <button className="btn btn-primary btn-sm" onClick={() => { onLoginClick(); setIsOpen(false); }}>
-                                    <i className="fas fa-user me-2"></i> Login / Register
-                                </button>
-                            )}
-                            {isLoggedIn && (
-                                <button className="btn btn-outline-danger btn-sm" onClick={logout}>
-                                    <i className="fas fa-sign-out-alt me-2"></i> Logout
-                                </button>
-                            )}
-                            {isAdmin && (
-                                <button className="btn btn-outline-primary btn-sm" onClick={() => { onAdminClick(); setIsOpen(false); }}>
-                                    <i className="fas fa-shield-alt me-2"></i> Admin Dashboard
-                                </button>
-                            )}
-                        </div>
-                    </div>
+                {menuOpen && (
+                    <nav className="mobile-menu d-lg-none" aria-label="Menu">
+                        <Link to="/products" onClick={close}><i className="fas fa-store"></i>All products</Link>
+                        {isLoggedIn && !isAdmin && <Link to="/orders" onClick={close}><i className="fas fa-box"></i>My orders</Link>}
+                        <Link to="/#services" onClick={close}><i className="fas fa-cogs"></i>Services</Link>
+                        <Link to="/#about" onClick={close}><i className="fas fa-info-circle"></i>About us</Link>
+                        <Link to="/#contact" onClick={close}><i className="fas fa-envelope"></i>Contact</Link>
+                        {isLoggedIn && <button type="button" onClick={signOut}><i className="fas fa-sign-out-alt"></i>Sign out</button>}
+                    </nav>
                 )}
             </div>
+
+            <nav className="header-nav d-none d-lg-block" aria-label="Main">
+                <div className="container-xl">
+                    <div className="dropdown">
+                        <button type="button" data-bs-toggle="dropdown" aria-expanded="false"><i className="fas fa-bars me-2"></i>Shop by category</button>
+                        <ul className="dropdown-menu">
+                            {ALLOWED_CATEGORIES.map(c => (
+                                <li key={c}><Link className="dropdown-item" to={`/products?category=${encodeURIComponent(c)}`}>{c}</Link></li>
+                            ))}
+                        </ul>
+                    </div>
+                    <NavLink to="/products">All products</NavLink>
+                    <Link to="/#services">Services</Link>
+                    <Link to="/#about">About us</Link>
+                    <Link to="/#contact">Contact</Link>
+                </div>
+            </nav>
         </header>
     );
 };

@@ -1,46 +1,32 @@
 import React from 'react';
-import MotionWrapper from './MotionWrapper';
 import { SERVICES } from '../data/servicesData';
 
-const Services: React.FC = () => {
-    return (
-        <section id="services" className="py-5 bg-light">
-            <div className="container">
-                <MotionWrapper direction="up">
-                    <h2 className="text-center mb-3 text-primary fw-bold" style={{ letterSpacing: '2px' }}>OUR SERVICES</h2>
-                </MotionWrapper>
-
-                {/* Visible summary of every service — this text is what search engines match against */}
-                <MotionWrapper direction="up" delay={0.1}>
-                    <p className="text-center text-muted mx-auto mb-5" style={{ maxWidth: '760px' }}>
-                        RBOTICS Innovations in Vizianagaram, Andhra Pradesh offers <strong>3D printing services</strong>,{' '}
-                        <strong>CNC machining &amp; custom fabrication</strong>, <strong>custom carbon fiber products</strong>,{' '}
-                        <strong>PCB designing</strong>, <strong>design assistance</strong> and{' '}
-                        <strong>custom Li-ion battery packs</strong> for robotics, drones and engineering projects.
-                    </p>
-                </MotionWrapper>
-
-                <div className="row g-4">
-                    {SERVICES.map((service, i) => (
-                        <div className="col-md-4" key={service.id} id={service.id}>
-                            <MotionWrapper delay={0.2 + (i % 3) * 0.2} className="h-100">
-                                <div
-                                    className="card h-100 shadow border-0 service-card text-center p-4"
-                                    style={{ background: 'linear-gradient(145deg, #ffffff, #f0f0f0)' }}
-                                >
-                                    <div className="text-primary mb-3">
-                                        <i className={`fas ${service.icon} fa-3x`} aria-hidden="true"></i>
-                                    </div>
-                                    <h3 className="h4 card-title fw-bold">{service.name}</h3>
-                                    <p className="card-text text-muted">{service.summary}</p>
-                                </div>
-                            </MotionWrapper>
+const Services: React.FC = () => (
+    <section id="services" className="section">
+        <div className="container-xl">
+            <h2>Our services</h2>
+            {/* Visible summary of every service: this text is what search engines match against */}
+            <p className="muted mt-2 mb-4" style={{ maxWidth: 760 }}>
+                RBOTICS Innovations in Vizianagaram, Andhra Pradesh offers <strong>3D printing services</strong>,{' '}
+                <strong>CNC machining &amp; custom fabrication</strong>, <strong>custom carbon fiber products</strong>,{' '}
+                <strong>PCB designing</strong>, <strong>design assistance</strong> and{' '}
+                <strong>custom Li-ion battery packs</strong> for robotics, drones and engineering projects.
+            </p>
+            <div className="row g-3">
+                {SERVICES.map(s => (
+                    <div className="col-md-6 col-lg-4" key={s.id} id={s.id}>
+                        <div className="panel h-100 d-flex gap-3">
+                            <span className="icon-box"><i className={`fas ${s.icon}`} aria-hidden="true"></i></span>
+                            <div>
+                                <h3 className="h6 mb-1">{s.name}</h3>
+                                <p className="mb-0 small muted">{s.summary}</p>
+                            </div>
                         </div>
-                    ))}
-                </div>
+                    </div>
+                ))}
             </div>
-        </section>
-    );
-};
+        </div>
+    </section>
+);
 
 export default Services;

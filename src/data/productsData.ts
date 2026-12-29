@@ -5,10 +5,11 @@ export interface ProductItem {
     category: string;
     subSubCategory: string;
     price: number;
-    originalPrice?: number;
+    originalPrice?: number | null;
     rating: number;
     reviewsCount: number;
-    initialStock: number;
+    /** Live stock from the server. Undefined while the shop is still connecting. */
+    stock?: number;
     voltage?: string;
     capacity?: string;
     dischargeRate?: string;
@@ -21,7 +22,6 @@ export interface ProductItem {
     packageIncludes: string[];
     warranty?: string;
     datasheetUrl?: string;
-    imageUrl?: string;
     images?: string[];
     isVisible?: boolean;
 }
@@ -40,6 +40,23 @@ export const ALLOWED_CATEGORIES = [
 
 export type AllowedCategory = typeof ALLOWED_CATEGORIES[number];
 
+/** Font Awesome icon for each category. */
+export const CATEGORY_ICONS: Record<string, string> = {
+    'Electronic Components': 'fa-microchip',
+    '3D Printers and Parts': 'fa-cube',
+    'Drone Parts': 'fa-fan',
+    'Development Boards': 'fa-server',
+    'Batteries, Power Supply and Accessories': 'fa-battery-full',
+    'Sensors': 'fa-satellite-dish',
+    'Motors | Drivers | Pumps | Actuators': 'fa-cogs',
+    'IoT and Wireless Modules': 'fa-wifi',
+    'Prototyping Services': 'fa-drafting-compass',
+};
+
+/**
+ * Catalogue bundled with the site. It is shown only until the live products arrive from the
+ * server, so the shop is never blank. Edit products in the admin dashboard, not here.
+ */
 export const INITIAL_PRODUCTS: ProductItem[] = [
     // ----------------------------------------------------
     // Batteries, Power Supply and Accessories
@@ -52,9 +69,8 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
         subSubCategory: '1 Cell Li-Ion Battery Pack (3.6V~4.2V)',
         price: 259,
         originalPrice: 320,
-        rating: 5.0,
-        reviewsCount: 4,
-        initialStock: 18,
+        rating: 0,
+        reviewsCount: 0,
         voltage: '3.7V',
         capacity: '2000 mAh',
         dischargeRate: '3C',
@@ -63,7 +79,6 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
         hasBms: false,
         weight: '48g',
         warranty: '15 Days Replacement Warranty against manufacturing defects and cell imbalance.',
-        datasheetUrl: 'https://rbotics.in/datasheets/N18650CH-2000mAh-Specification.pdf',
         description: 'Pro-Range batteries are known for performance, reliability, and price. Pro-Range A Grade NMC N18650CH 3.7V 2000mAh 3C 1S1P Li-Ion Battery Pack is designed for robotics, microcontrollers, and portable DIY electronics.',
         features: [
             '2 Pin JST-XH Balance Connector',
@@ -83,9 +98,8 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
         subSubCategory: '1 Cell Li-Ion Battery Pack (3.6V~4.2V)',
         price: 259,
         originalPrice: 310,
-        rating: 4.8,
-        reviewsCount: 3,
-        initialStock: 0, // Out of Stock example
+        rating: 0,
+        reviewsCount: 0,
         voltage: '3.7V',
         capacity: '2200 mAh',
         dischargeRate: '3C',
@@ -94,7 +108,6 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
         hasBms: false,
         weight: '50g',
         warranty: '15 Days Replacement Warranty',
-        datasheetUrl: 'https://rbotics.in/datasheets/N18650CH-2200mAh-Datasheet.pdf',
         description: 'Pro-Range A Grade NMC N18650CH 3.7V 2200mAh 3C 1S1P battery pack provides reliable single-cell energy with excellent thermal stability.',
         features: [
             'Grade A 2200mAh 18650 cell',
@@ -113,9 +126,8 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
         subSubCategory: '1 Cell Li-Ion Battery Pack (3.6V~4.2V)',
         price: 259,
         originalPrice: 349,
-        rating: 5.0,
-        reviewsCount: 1,
-        initialStock: 25,
+        rating: 0,
+        reviewsCount: 0,
         voltage: '3.7V',
         capacity: '2600 mAh',
         dischargeRate: '3C',
@@ -124,7 +136,6 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
         hasBms: false,
         weight: '52g',
         warranty: '15 Days Replacement Warranty',
-        datasheetUrl: 'https://rbotics.in/datasheets/N18650CH-2600mAh-Spec.pdf',
         description: 'High capacity 2600mAh 1S1P Li-Ion pack providing extended runtimes for IoT modules, handheld instruments, and small robotic platforms.',
         features: [
             '2600mAh high energy capacity',
@@ -143,9 +154,8 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
         subSubCategory: '1 Cell Li-Ion Battery Pack (3.6V~4.2V)',
         price: 519,
         originalPrice: 650,
-        rating: 4.9,
-        reviewsCount: 5,
-        initialStock: 12,
+        rating: 0,
+        reviewsCount: 0,
         voltage: '3.7V',
         capacity: '2500 mAh',
         dischargeRate: '5C',
@@ -154,7 +164,6 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
         hasBms: true,
         weight: '55g',
         warranty: '15 Days Replacement Warranty with integrated BMS coverage.',
-        datasheetUrl: 'https://rbotics.in/datasheets/N18650COP-5C-Datasheet.pdf',
         description: 'High discharge rate (5C continuous) 2500mAh battery pack with integrated protection circuit module and heavy gauge copper leads.',
         features: [
             '5C high drain discharge capability',
@@ -173,9 +182,8 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
         subSubCategory: '2 Cell Li-Ion Battery Pack (7.4V~8.4V)',
         price: 749,
         originalPrice: 950,
-        rating: 4.8,
-        reviewsCount: 14,
-        initialStock: 16,
+        rating: 0,
+        reviewsCount: 0,
         voltage: '7.4V',
         capacity: '2200 mAh',
         dischargeRate: '20C',
@@ -184,7 +192,6 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
         hasBms: true,
         weight: '110g',
         warranty: '15 Days Replacement Warranty',
-        datasheetUrl: 'https://rbotics.in/datasheets/Orange-7.4V-2200mAh-Datasheet.pdf',
         description: '7.4V 2S battery pack designed for RC robots, transmitter remotes, and embedded micro-controllers needing dual-cell voltage.',
         features: ['XT60 discharge plug', 'JST-XH balance plug', 'High discharge output'],
         packageIncludes: ['1 x 7.4V 2200mAh 2S Li-Ion Pack']
@@ -197,9 +204,8 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
         subSubCategory: '3 Cell 12V Li-Ion Battery Pack (11.1V~12.6V)',
         price: 1850,
         originalPrice: 2200,
-        rating: 5.0,
-        reviewsCount: 22,
-        initialStock: 14,
+        rating: 0,
+        reviewsCount: 0,
         voltage: '11.1V',
         capacity: '5000 mAh',
         dischargeRate: '25C',
@@ -208,7 +214,6 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
         hasBms: true,
         weight: '320g',
         warranty: '30 Days Replacement Warranty against cell divergence.',
-        datasheetUrl: 'https://rbotics.in/datasheets/Orange-11.1V-5000mAh-Datasheet.pdf',
         description: 'Direct 12V replacement Lithium-ion pack for CCTV, routers, ROV electronics, and Arduino/Raspberry Pi robotics.',
         features: ['12V nominal output', 'Dual output plugs (XT60 + DC 5.5mm)', 'Overcharge & Overdischarge cutoff'],
         packageIncludes: ['1 x Orange 11.1V 5000mAh 3S Battery Pack']
@@ -221,9 +226,8 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
         subSubCategory: '4 Cell 15V Li-Ion Battery Pack (14.8V~16.8V)',
         price: 2450,
         originalPrice: 2900,
-        rating: 4.8,
-        reviewsCount: 11,
-        initialStock: 9,
+        rating: 0,
+        reviewsCount: 0,
         voltage: '14.8V',
         capacity: '5000 mAh',
         dischargeRate: '30C',
@@ -232,7 +236,6 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
         hasBms: true,
         weight: '430g',
         warranty: '15 Days Replacement Warranty',
-        datasheetUrl: 'https://rbotics.in/datasheets/ProRange-4S-5000mAh-Datasheet.pdf',
         description: 'Standard 4S pack providing powerful energy delivery for quadcopters, drone motors, and high-thrust brushless underwater thrusters.',
         features: ['14.8V nominal voltage', 'XT90 anti-spark connection', 'Low internal resistance'],
         packageIncludes: ['1 x Pro-Range 14.8V 5000mAh 4S Pack']
@@ -245,9 +248,8 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
         subSubCategory: 'Custom Battery Pack',
         price: 9999,
         originalPrice: 12500,
-        rating: 5.0,
-        reviewsCount: 19,
-        initialStock: 5,
+        rating: 0,
+        reviewsCount: 0,
         voltage: 'Custom',
         capacity: 'Custom (10Ah - 100Ah)',
         dischargeRate: 'Configurable',
@@ -256,7 +258,6 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
         hasBms: true,
         weight: 'Tailored',
         warranty: '6 Months Manufacturer Industrial Warranty with factory QA certificate.',
-        datasheetUrl: 'https://rbotics.in/datasheets/Rbotics-Custom-Pack-Specification.pdf',
         description: 'Precision engineered custom battery packs assembled with spot-welded pure nickel strips, active smart BMS, waterproof cases, and custom telemetry output.',
         features: ['Custom dimensions & voltage', 'CAN-Bus / Bluetooth telemetry options', 'Grade A cell matching'],
         packageIncludes: ['1 x Custom Engineered Battery Pack with Test Certification']
@@ -269,9 +270,8 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
         subSubCategory: '5 ~ 7 Cell Li-Ion Battery Pack',
         price: 13500,
         originalPrice: 15999,
-        rating: 4.9,
-        reviewsCount: 16,
-        initialStock: 7,
+        rating: 0,
+        reviewsCount: 0,
         voltage: '22.2V',
         capacity: '15000 mAh',
         dischargeRate: '35C',
@@ -280,7 +280,6 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
         hasBms: true,
         weight: '1650g',
         warranty: '30 Days Replacement Warranty',
-        datasheetUrl: 'https://rbotics.in/datasheets/Orange-6S-15000mAh-Datasheet.pdf',
         description: 'Ultra high density 6S battery system engineered for agriculture spraying drones and commercial inspection aircraft.',
         features: ['22.2V high voltage system', '15000mAh extreme flight time', 'Flame-retardant outer wrap'],
         packageIncludes: ['1 x Orange 22.2V 15000mAh 6S Battery Pack']
@@ -297,13 +296,11 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
         subSubCategory: 'Quadcopter Frames',
         price: 3499,
         originalPrice: 4200,
-        rating: 4.9,
-        reviewsCount: 12,
-        initialStock: 15,
+        rating: 0,
+        reviewsCount: 0,
         brand: 'Rbotics Innovations',
         weight: '280g',
         warranty: '30 Days Replacement Warranty against material defects.',
-        datasheetUrl: 'https://rbotics.in/datasheets/Apex450-Carbon-Frame-CAD-Spec.pdf',
         description: 'Aerospace-grade 3K matte weave carbon fiber frame with CNC chamfered edges, integrated PDB vibration damping mountings, and high strength aluminum standoffs.',
         features: ['3K Full Carbon Fiber Construction', 'Reinforced 4mm arm thickness', 'Dual battery strap mounting bays'],
         packageIncludes: ['1 x Carbon Fiber Main Plate Set', '4 x Arms', '1 x Hardware Fastener Kit']
@@ -316,13 +313,11 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
         subSubCategory: 'Electronic Speed Controllers',
         price: 3899,
         originalPrice: 4500,
-        rating: 4.8,
-        reviewsCount: 8,
-        initialStock: 10,
+        rating: 0,
+        reviewsCount: 0,
         brand: 'SkyHawk',
         weight: '14g',
         warranty: '15 Days Replacement Warranty.',
-        datasheetUrl: 'https://rbotics.in/datasheets/SkyHawk-45A-BLHeli32-Datasheet.pdf',
         description: 'High performance BLHeli_32 4-in-1 speed controller supporting DShot1200, real-time current telemetry sensor, and onboard large filtering capacitors.',
         features: ['Continuous Current: 45A x 4', 'Burst: 55A (10s)', 'Supports DShot300/600/1200'],
         packageIncludes: ['1 x 4-in-1 ESC', '1 x 8-pin harness', '1 x Low-ESR Capacitor']
@@ -339,9 +334,8 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
         subSubCategory: 'ESP32 Modules',
         price: 1199,
         originalPrice: 1499,
-        rating: 5.0,
-        reviewsCount: 29,
-        initialStock: 35,
+        rating: 0,
+        reviewsCount: 0,
         brand: 'Espressif Systems',
         weight: '18g',
         warranty: '15 Days Replacement Warranty against DOA.',
@@ -358,9 +352,8 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
         subSubCategory: 'ARM Cortex Boards',
         price: 2299,
         originalPrice: 2800,
-        rating: 4.7,
-        reviewsCount: 7,
-        initialStock: 12,
+        rating: 0,
+        reviewsCount: 0,
         brand: 'STMicroelectronics',
         weight: '22g',
         warranty: '15 Days Replacement Warranty.',
@@ -381,9 +374,8 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
         subSubCategory: 'Power Semiconductors',
         price: 249,
         originalPrice: 320,
-        rating: 4.9,
-        reviewsCount: 42,
-        initialStock: 50,
+        rating: 0,
+        reviewsCount: 0,
         brand: 'Infineon',
         warranty: '15 Days Replacement Warranty.',
         datasheetUrl: 'https://www.infineon.com/dgdl/irfz44n.pdf',
@@ -403,12 +395,10 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
         subSubCategory: 'Extruder Parts',
         price: 499,
         originalPrice: 650,
-        rating: 4.9,
-        reviewsCount: 15,
-        initialStock: 20,
+        rating: 0,
+        reviewsCount: 0,
         brand: 'Rbotics Precision',
         warranty: '30 Days Quality Guarantee against abrasive wear.',
-        datasheetUrl: 'https://rbotics.in/datasheets/Hardened-Nozzle-Thermal-Spec.pdf',
         description: 'Engineered specifically for abrasive filament materials including carbon fiber filled PETG, glowing polymers, wood, and fiberglass reinforced nylon.',
         features: ['Rated up to 500°C printing temperature', 'Hardness: 55-60 HRC', 'Precision CNC interior bore'],
         packageIncludes: ['2 x Hardened Steel 0.4mm Nozzles', '1 x Thermal Grease Tube']
@@ -425,9 +415,8 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
         subSubCategory: 'IMU & Motion Sensors',
         price: 2899,
         originalPrice: 3450,
-        rating: 5.0,
-        reviewsCount: 18,
-        initialStock: 14,
+        rating: 0,
+        reviewsCount: 0,
         brand: 'Bosch Sensortec',
         weight: '6g',
         warranty: '15 Days Replacement Warranty.',
@@ -448,13 +437,11 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
         subSubCategory: 'Stepper Motors',
         price: 2650,
         originalPrice: 3100,
-        rating: 4.8,
-        reviewsCount: 10,
-        initialStock: 11,
+        rating: 0,
+        reviewsCount: 0,
         brand: 'Rbotics Motion',
         weight: '480g',
         warranty: '30 Days Replacement Warranty.',
-        datasheetUrl: 'https://rbotics.in/datasheets/Nema17-Planetary-5-1-Datasheet.pdf',
         description: 'Heavy-duty robotic actuator offering massive holding torque with low backlash planetary reduction gearbox, ideal for robotic arms, pan-tilt heads, and CNC positioning.',
         features: ['Gear Ratio: 5.18:1', 'Holding Torque: 4.0 Nm', 'Backlash: < 15 arcmin'],
         packageIncludes: ['1 x NEMA 17 Geared Stepper Motor', '1 x 1-meter shielded wiring cable']
@@ -471,9 +458,8 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
         subSubCategory: 'LoRa Modules',
         price: 1450,
         originalPrice: 1800,
-        rating: 4.9,
-        reviewsCount: 13,
-        initialStock: 22,
+        rating: 0,
+        reviewsCount: 0,
         brand: 'Semtech',
         weight: '12g',
         warranty: '15 Days Replacement Warranty.',
@@ -494,177 +480,22 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
         subSubCategory: 'Precision Machining',
         price: 4999,
         originalPrice: 6500,
-        rating: 5.0,
-        reviewsCount: 31,
-        initialStock: 8,
+        rating: 0,
+        reviewsCount: 0,
         brand: 'Rbotics Innovations Labs',
         weight: 'Custom',
         warranty: '100% Quality & Tolerance Inspection Certification included.',
-        datasheetUrl: 'https://rbotics.in/datasheets/Rbotics-CNC-Tolerances-Guide.pdf',
         description: 'Upload your STEP/IGES CAD model for rapid on-demand 5-axis CNC machining in 6061-T6, 7075-T6 aluminum, brass, or engineering Delrin plastics with ±0.01mm tolerance.',
         features: ['5-Axis Simultaneous Milling', 'Surface Anodizing & Bead Blasting options', 'CMM Inspection Report with every order'],
         packageIncludes: ['Custom CNC Machined Component per Customer CAD Blueprint']
     }
 ];
 
-// LocalStorage Keys
-const PRODUCTS_CATALOG_KEY = 'rbotics_products_catalog';
-const INVENTORY_STORAGE_KEY = 'rbotics_product_inventory';
-
-// Load all products with catalog persistence
-export const getProductsCatalog = (): ProductItem[] => {
-    try {
-        const stored = localStorage.getItem(PRODUCTS_CATALOG_KEY);
-        if (stored) {
-            const parsed = JSON.parse(stored);
-            if (Array.isArray(parsed) && parsed.length > 0) {
-                return parsed;
-            }
-        }
-    } catch {
-        // fallback
-    }
-
-    // Default initialization
-    try {
-        localStorage.setItem(PRODUCTS_CATALOG_KEY, JSON.stringify(INITIAL_PRODUCTS));
-    } catch {
-        // ignore
-    }
-    return INITIAL_PRODUCTS;
-};
-
-// Save single product update (Admin modification)
-export const saveProduct = (updatedProduct: ProductItem): void => {
-    const catalog = getProductsCatalog();
-    const index = catalog.findIndex(p => p.sku === updatedProduct.sku);
-
-    if (index >= 0) {
-        catalog[index] = { ...catalog[index], ...updatedProduct };
-    } else {
-        catalog.unshift(updatedProduct);
-    }
-
-    try {
-        localStorage.setItem(PRODUCTS_CATALOG_KEY, JSON.stringify(catalog));
-    } catch {
-        // ignore
-    }
-
-    // Also sync inventory stock
-    if (updatedProduct.initialStock !== undefined) {
-        restockProduct(updatedProduct.sku, updatedProduct.initialStock);
-    }
-
-    // Dispatch cross-tab & live updates
-    window.dispatchEvent(new Event('products-catalog-updated'));
-    window.dispatchEvent(new Event('inventory-updated'));
-};
-
-// Delete product (Admin)
-export const deleteProduct = (sku: string): void => {
-    const catalog = getProductsCatalog().filter(p => p.sku !== sku);
-    try {
-        localStorage.setItem(PRODUCTS_CATALOG_KEY, JSON.stringify(catalog));
-    } catch {
-        // ignore
-    }
-    window.dispatchEvent(new Event('products-catalog-updated'));
-};
-
-// Helper functions for stock inventory management with localStorage
-export const getInventory = (): Record<string, number> => {
-    try {
-        const stored = localStorage.getItem(INVENTORY_STORAGE_KEY);
-        if (stored) {
-            return JSON.parse(stored);
-        }
-    } catch {
-        // fallback
-    }
-
-    // Default initialization from catalog
-    const catalog = getProductsCatalog();
-    const initialMap: Record<string, number> = {};
-    catalog.forEach(p => {
-        initialMap[p.sku] = p.initialStock;
-    });
-    try {
-        localStorage.setItem(INVENTORY_STORAGE_KEY, JSON.stringify(initialMap));
-    } catch {
-        // ignore
-    }
-    return initialMap;
-};
-
-export const getProductStock = (sku: string): number => {
-    const inv = getInventory();
-    if (inv[sku] !== undefined) {
-        return inv[sku];
-    }
-    const product = getProductsCatalog().find(p => p.sku === sku);
-    return product ? product.initialStock : 0;
-};
-
-// If order confirmed, minus from the stock
-export const deductStock = (sku: string, qty: number): boolean => {
-    const inv = getInventory();
-    const current = inv[sku] !== undefined ? inv[sku] : 0;
-    const updated = Math.max(0, current - qty);
-    inv[sku] = updated;
-
-    try {
-        localStorage.setItem(INVENTORY_STORAGE_KEY, JSON.stringify(inv));
-    } catch {
-        // ignore
-    }
-
-    // Also sync catalog initialStock
-    const catalog = getProductsCatalog();
-    const pIndex = catalog.findIndex(p => p.sku === sku);
-    if (pIndex >= 0) {
-        catalog[pIndex].initialStock = updated;
-        try {
-            localStorage.setItem(PRODUCTS_CATALOG_KEY, JSON.stringify(catalog));
-        } catch {
-            // ignore
-        }
-    }
-
-    window.dispatchEvent(new Event('inventory-updated'));
-    window.dispatchEvent(new Event('products-catalog-updated'));
-    return true;
-};
-
-export const restockProduct = (sku: string, newStock: number): void => {
-    const inv = getInventory();
-    inv[sku] = newStock;
-    try {
-        localStorage.setItem(INVENTORY_STORAGE_KEY, JSON.stringify(inv));
-    } catch {
-        // ignore
-    }
-
-    const catalog = getProductsCatalog();
-    const pIndex = catalog.findIndex(p => p.sku === sku);
-    if (pIndex >= 0) {
-        catalog[pIndex].initialStock = newStock;
-        try {
-            localStorage.setItem(PRODUCTS_CATALOG_KEY, JSON.stringify(catalog));
-        } catch {
-            // ignore
-        }
-    }
-
-    window.dispatchEvent(new Event('inventory-updated'));
-    window.dispatchEvent(new Event('products-catalog-updated'));
-};
-
 /**
  * Search visible products by name, brand, category, sub-category, SKU and description.
  * Every word in the query must match somewhere; results are ranked so name matches come first.
  */
-export const searchProducts = (query: string, catalog: ProductItem[] = getProductsCatalog()): ProductItem[] => {
+export const searchProducts = (query: string, catalog: ProductItem[]): ProductItem[] => {
     const words = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
     if (words.length === 0) return [];
 

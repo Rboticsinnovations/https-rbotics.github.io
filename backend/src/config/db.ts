@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { seedProducts } from '../utils/seedProducts';
 
 const RETRY_MS = 5000;
 
@@ -12,6 +13,7 @@ export const connectDB = async (): Promise<void> => {
     try {
         await mongoose.connect(uri, { serverSelectionTimeoutMS: 5000 });
         console.log(`MongoDB connected (database: ${mongoose.connection.name})`);
+        await seedProducts().catch((e) => console.error('Could not add starter products:', e.message));
     } catch (error: any) {
         console.error(
             `MongoDB unavailable (${error.message}).\n` +

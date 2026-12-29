@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import api, { setAccessToken } from '../api';
+import api, { errorMessage, setAccessToken } from '../api';
 
 export type UserRole = 'admin' | 'user' | null;
 
@@ -53,8 +53,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 return { success: true, message: 'Login successful!' };
             }
             return { success: false, message: 'Invalid credentials' };
-        } catch (error: any) {
-            return { success: false, message: error.response?.data?.message || 'Cannot reach the server. Is the backend running?' };
+        } catch (error) {
+            return { success: false, message: errorMessage(error) };
         }
     };
 
@@ -67,18 +67,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 return { success: true, message: res.data.message || 'Account created successfully!' };
             }
             return { success: false, message: 'Registration failed' };
-        } catch (error: any) {
-             return { success: false, message: error.response?.data?.message || 'Cannot reach the server. Is the backend running?' };
+        } catch (error) {
+            return { success: false, message: errorMessage(error) };
         }
     };
 
     const logout = async () => {
         try {
             await api.post('/auth/logout');
-            setAccessToken(null);
-        } catch (e) {
-            // ignore
+        } catch {
+            // signed out on this device either way
         }
+        setAccessToken(null);
         setCurrentUser(null);
     };
 

@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { searchProducts, getProductsCatalog } from '../data/productsData';
+import { useShop } from '../context/useShop';
+import { searchProducts } from '../data/productsData';
 import type { ProductItem } from '../data/productsData';
 
 const MAX_SUGGESTIONS = 6;
@@ -24,14 +25,7 @@ const HeaderSearch: React.FC<HeaderSearchProps> = ({ onDone, autoFocus }) => {
     const [query, setQuery] = useState('');
     const [open, setOpen] = useState(false);
     const [highlight, setHighlight] = useState(-1);
-    const [catalog, setCatalog] = useState<ProductItem[]>(getProductsCatalog);
-
-    // Keep in sync with admin product edits
-    useEffect(() => {
-        const sync = () => setCatalog(getProductsCatalog());
-        window.addEventListener('products-catalog-updated', sync);
-        return () => window.removeEventListener('products-catalog-updated', sync);
-    }, []);
+    const { products: catalog } = useShop();
 
     // Close when clicking outside
     useEffect(() => {
@@ -53,14 +47,15 @@ const HeaderSearch: React.FC<HeaderSearchProps> = ({ onDone, autoFocus }) => {
     };
 
     const openProduct = (p: ProductItem) => {
-        navigate('/products', { state: { productSku: p.sku } });
+        navigate(`/products/${encodeURIComponent(p.sku)}`);
         setQuery('');
         finish();
     };
 
     const showAllResults = () => {
         if (!trimmed) return;
-        navigate('/products', { state: { search: trimmed } });
+        navigate(`/products?q=${encodeURIComponent(trimmed)}`);
+        setQuery('');
         finish();
     };
 
@@ -86,19 +81,10 @@ const HeaderSearch: React.FC<HeaderSearchProps> = ({ onDone, autoFocus }) => {
 
     return (
         <div ref={wrapperRef} className="position-relative w-100">
-            <div className="input-group bg-light rounded-pill px-3 py-1 border">
-                <button
-                    type="button"
-                    className="input-group-text bg-transparent border-0 text-muted"
-                    onClick={showAllResults}
-                    aria-label="Search"
-                >
-                    <i className="fas fa-search"></i>
-                </button>
+            <div className="search-box">
                 <input
                     type="search"
-                    className="form-control bg-transparent border-0 shadow-none"
-                    placeholder="Search products..."
+                    placeholder="Search batteries, sensors, drone parts…"
                     aria-label="Search products"
                     role="combobox"
                     aria-expanded={showDropdown}
@@ -109,8 +95,8 @@ const HeaderSearch: React.FC<HeaderSearchProps> = ({ onDone, autoFocus }) => {
                     onChange={e => { setQuery(e.target.value); setOpen(true); setHighlight(-1); }}
                     onFocus={() => setOpen(true)}
                     onKeyDown={onKeyDown}
-                    style={{ fontSize: '0.9rem' }}
                 />
+                <button type="button" onClick={showAllResults} aria-label="Search"><i className="fas fa-search"></i></button>
             </div>
 
             {showDropdown && (
@@ -132,14 +118,14 @@ const HeaderSearch: React.FC<HeaderSearchProps> = ({ onDone, autoFocus }) => {
                                     type="button"
                                     role="option"
                                     aria-selected={i === highlight}
-                                    className={`d-flex align-items-center gap-3 w-100 text-start border-0 px-3 py-2 ${i === highlight ? 'bg-primary-subtle' : 'bg-white'}`}
+                                    className={`d-flex align-items-center gap-3 w-100 text-start border-0 px-3 py-2 ${i === highlight ? 'bg-light' : 'bg-white'}`}
                                     onMouseEnter={() => setHighlight(i)}
                                     onMouseDown={e => e.preventDefault()} // keep input focus
                                     onClick={() => openProduct(p)}
                                 >
                                     <div className="flex-shrink-0 bg-light rounded-2 d-flex align-items-center justify-content-center" style={{ width: 40, height: 40 }}>
-                                        {p.imageUrl
-                                            ? <img src={p.imageUrl} alt="" style={{ maxWidth: 36, maxHeight: 36, objectFit: 'contain' }} />
+                                        {p.images?.[0]
+                                            ? <img src={p.images?.[0]} alt="" style={{ maxWidth: 36, maxHeight: 36, objectFit: 'contain' }} />
                                             : <i className="fas fa-microchip text-primary opacity-75"></i>}
                                     </div>
                                     <div className="flex-grow-1" style={{ minWidth: 0 }}>
