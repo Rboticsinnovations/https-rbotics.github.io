@@ -10,7 +10,7 @@ const Footer: React.FC = () => (
                     <h2>RBOTICS Innovations</h2>
                     <p>Robotics components and engineering services from Vizianagaram, Andhra Pradesh.</p>
                     <a href="tel:+919951256658">+91 99512 56658</a><br />
-                    <a href="mailto:santosh@rbotics.in">santosh@rbotics.in</a>
+                    <a href="mailto:sales@rbotics.in">sales@rbotics.in</a>
                 </div>
                 <div className="col-sm-7 col-lg-5">
                     <h2>Shop</h2>

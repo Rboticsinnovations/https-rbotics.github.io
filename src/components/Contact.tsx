@@ -45,7 +45,7 @@ const Contact: React.FC = () => {
                             {[
                                 { icon: 'fa-map-marker-alt', title: 'Address', text: 'Ayyakoneru East Bund, Vizianagaram, Andhra Pradesh, India, 535002' },
                                 { icon: 'fa-phone-alt', title: 'Phone', text: '+91 99512 56658', href: 'tel:+919951256658' },
-                                { icon: 'fa-envelope', title: 'Email', text: 'santosh@rbotics.in', href: 'mailto:santosh@rbotics.in' },
+                                { icon: 'fa-envelope', title: 'Email', text: 'sales@rbotics.in', href: 'mailto:sales@rbotics.in' },
                                 { icon: 'fab fa-instagram', title: 'Instagram', text: '@rbotics_innovations', href: 'https://www.instagram.com/rbotics_innovations' },
                             ].map(c => (
                                 <div key={c.title} className="d-flex gap-3">

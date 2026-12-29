@@ -72,7 +72,7 @@ const LoginPage: React.FC<{ onClose: () => void; onSuccess: () => void }> = ({ o
                 <button type="button" className="btn btn-link p-0" onClick={() => { setMode(m => (m === 'login' ? 'register' : 'login')); setError(''); }}>
                     {mode === 'login' ? 'New here? Create an account' : 'Already have an account? Sign in'}
                 </button>
-                {mode === 'login' && <p className="small muted text-center mb-0">Forgot your password, or want your account deleted? <a href="mailto:santosh@rbotics.in">Email us</a>.</p>}
+                {mode === 'login' && <p className="small muted text-center mb-0">Forgot your password, or want your account deleted? <a href="mailto:sales@rbotics.in">Email us</a>.</p>}
             </form>
         </Dialog>
     );

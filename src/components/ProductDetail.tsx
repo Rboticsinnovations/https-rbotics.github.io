@@ -66,7 +66,7 @@ const Detail: React.FC<{ product: ProductItem }> = ({ product: p }) => {
                         <ul className="list-unstyled d-grid gap-2 small mb-0">
                             {p.warranty && <li><i className="fas fa-shield-alt me-2" style={{ color: 'var(--teal)' }}></i>{p.warranty}</li>}
                             <li><i className="fas fa-money-bill-wave me-2" style={{ color: 'var(--teal)' }}></i>Pay cash on delivery, or by UPI after we accept your order</li>
-                            <li><i className="fas fa-boxes me-2" style={{ color: 'var(--teal)' }}></i>Bulk order? <a href={`mailto:santosh@rbotics.in?subject=${encodeURIComponent(`Bulk order: ${p.name}`)}`}>Email us for a quote</a></li>
+                            <li><i className="fas fa-boxes me-2" style={{ color: 'var(--teal)' }}></i>Bulk order? <a href={`mailto:sales@rbotics.in?subject=${encodeURIComponent(`Bulk order: ${p.name}`)}`}>Email us for a quote</a></li>
                             {p.datasheetUrl && <li><i className="fas fa-file-pdf me-2" style={{ color: 'var(--teal)' }}></i><a href={p.datasheetUrl} target="_blank" rel="noreferrer">Open the datasheet</a></li>}
                         </ul>
                     </div>
