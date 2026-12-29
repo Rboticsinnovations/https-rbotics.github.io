@@ -19,7 +19,6 @@ interface AuthContextType {
     login: (emailOrMobile: string, password: string) => Promise<{ success: boolean; message: string }>;
     register: (name: string, email: string, mobile: string, password: string) => Promise<{ success: boolean; message: string }>;
     logout: () => Promise<void>;
-    resetPassword: (emailOrMobile: string, newPassword: string, confirmPassword: string) => Promise<{ success: boolean; message: string }>;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -73,16 +72,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
     };
 
-    const resetPassword = async (emailOrMobile: string, newPassword: string, confirmPassword: string): Promise<{ success: boolean; message: string }> => {
-        try {
-            const res = await api.post('/auth/reset-password', { loginId: emailOrMobile, newPassword, confirmPassword });
-            return { success: true, message: res.data.message || 'Password updated successfully.' };
-        } catch (error: unknown) {
-            const message = (error as { response?: { data?: { message?: string } } }).response?.data?.message;
-            return { success: false, message: message || 'Cannot reach the server. Is the backend running?' };
-        }
-    };
-
     const logout = async () => {
         try {
             await api.post('/auth/logout');
@@ -101,7 +90,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             login,
             register,
             logout,
-            resetPassword,
         }}>
             {children}
         </AuthContext.Provider>

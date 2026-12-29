@@ -13,6 +13,9 @@ dist-ssr
 *.local
 
 # Environment variables
+# (the root .env.production holds only the public API URL and is committed)
+.env
+backend/.env.*
 !.env.example
 
 # Editor directories and files
