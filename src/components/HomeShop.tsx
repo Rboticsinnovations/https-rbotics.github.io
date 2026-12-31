@@ -26,12 +26,14 @@ const HomeShop: React.FC = () => {
                     </div>
                 </div>
             </section>
-            <section className="section alt">
-                <div className="container-xl">
-                    <div className="section-head"><h2>From our store</h2><Link to="/products" className="fw-bold text-nowrap">View all products</Link></div>
-                    <div className="product-grid">{featured.map(p => <ProductCard key={p.sku} product={p} />)}</div>
-                </div>
-            </section>
+            {featured.length > 0 && (
+                <section className="section alt">
+                    <div className="container-xl">
+                        <div className="section-head"><h2>From our store</h2><Link to="/products" className="fw-bold text-nowrap">View all products</Link></div>
+                        <div className="product-grid">{featured.map(p => <ProductCard key={p.sku} product={p} />)}</div>
+                    </div>
+                </section>
+            )}
         </>
     );
 };

@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react';
 import type { ProductItem } from '../data/productsData';
-import type { ChatMessage } from '../types';
+import type { ChatMessage, StaffAlert } from '../types';
 
 export interface CartLine {
     product: ProductItem;
@@ -21,7 +21,11 @@ export interface ShopContextType {
     messages: ChatMessage[];
     unread: number;
     refreshMessages: () => Promise<void>;
-    markMessagesRead: () => Promise<void>;
+    /** Mark one message as read, or all of them. */
+    markMessagesRead: (id?: string) => Promise<void>;
+    /** New orders and unread chats, for sales and admin. */
+    alerts: StaffAlert[];
+    refreshAlerts: () => Promise<void>;
     chatOpen: boolean;
     setChatOpen: (open: boolean) => void;
     toast: (text: string, kind?: 'success' | 'error') => void;

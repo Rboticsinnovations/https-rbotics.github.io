@@ -1,4 +1,5 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { photoUrl } from '../api';
 import { CATEGORY_ICONS } from '../data/productsData';
 import type { ProductItem } from '../data/productsData';
 import { STATUS_LABEL } from '../types';
@@ -15,11 +16,13 @@ const batteryType = (type: string) => {
 
 /** Product photo, or a drawing/icon when the admin has not added one. */
 export const ProductPhoto: React.FC<{ product?: ProductItem; src?: string; small?: boolean }> = ({ product, src, small }) => {
-    const url = src ?? product?.images?.[0];
+    const [broken, setBroken] = useState('');
+    const link = src ?? product?.images?.[0];
+    const url = link && link !== broken ? link : undefined;
     const battery = !small && product ? batteryType(product.subSubCategory) : null;
     return (
         <div className={`product-photo ${small ? 'small' : ''}`}>
-            {url ? <img src={url} alt={product?.name ?? ''} loading="lazy" />
+            {url ? <img src={photoUrl(url)} alt={product?.name ?? ''} loading="lazy" onError={() => setBroken(url)} />
                 : battery ? <BatteryVisual type={battery} />
                 : <i className={`fas ${CATEGORY_ICONS[product?.category ?? ''] ?? 'fa-box'}`} aria-hidden="true"></i>}
         </div>

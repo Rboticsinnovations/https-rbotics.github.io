@@ -56,6 +56,9 @@ api.interceptors.response.use(
     }
 );
 
+/** Photos uploaded in the dashboard are saved as a path on our own server; other photos are normal links. */
+export const photoUrl = (src: string) => (src.startsWith('/products/photos/') ? API_BASE_URL + src : src);
+
 /** Server-provided error message, or a friendly fallback. */
 export const errorMessage = (err: unknown, fallback = 'Cannot reach the shop right now. Please try again in a minute.'): string =>
     (axios.isAxiosError(err) && (err.response?.data as { message?: string } | undefined)?.message) || fallback;

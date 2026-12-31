@@ -5,10 +5,11 @@ import { useAuth } from '../context/AuthContext';
 import { useShop } from '../context/useShop';
 import { ALLOWED_CATEGORIES } from '../data/productsData';
 import HeaderSearch from './HeaderSearch';
+import NotificationBell from './NotificationBell';
 
 const Header: React.FC<{ onLoginClick: () => void }> = ({ onLoginClick }) => {
     const { isLoggedIn, isStaff, currentUser, logout } = useAuth();
-    const { cartCount, unread, setChatOpen } = useShop();
+    const { cartCount, setChatOpen } = useShop();
     const [menuOpen, setMenuOpen] = useState(false);
     const navigate = useNavigate();
     const close = () => setMenuOpen(false);
@@ -33,14 +34,9 @@ const Header: React.FC<{ onLoginClick: () => void }> = ({ onLoginClick }) => {
                                 {isStaff ? (
                                     <Link to="/admin" className="header-action"><i className="fas fa-chart-line"></i><span>Dashboard</span></Link>
                                 ) : (
-                                    <>
-                                        <button type="button" className="header-action" onClick={() => setChatOpen(true)} aria-label={`Messages, ${unread} unread`}>
-                                            <i className="fas fa-bell"></i><span className="d-none d-sm-inline">Messages</span>
-                                            {unread > 0 && <span className="count">{unread}</span>}
-                                        </button>
-                                        <Link to="/orders" className="header-action d-none d-sm-flex"><i className="fas fa-box"></i><span>Orders</span></Link>
-                                    </>
+                                    <Link to="/orders" className="header-action d-none d-sm-flex"><i className="fas fa-box"></i><span>Orders</span></Link>
                                 )}
+                                <NotificationBell />
                                 <div className="dropdown d-none d-lg-block">
                                     <button type="button" className="header-action" data-bs-toggle="dropdown" aria-expanded="false">
                                         <i className="fas fa-user-circle"></i>
@@ -71,6 +67,7 @@ const Header: React.FC<{ onLoginClick: () => void }> = ({ onLoginClick }) => {
                 {menuOpen && (
                     <nav className="mobile-menu d-lg-none" aria-label="Menu">
                         <Link to="/products" onClick={close}><i className="fas fa-store"></i>All products</Link>
+                        <Link to="/products?offer=1" onClick={close}><i className="fas fa-tag"></i>Offers</Link>
                         {isLoggedIn && !isStaff && <Link to="/orders" onClick={close}><i className="fas fa-box"></i>My orders</Link>}
                         <Link to="/#services" onClick={close}><i className="fas fa-cogs"></i>Services</Link>
                         <Link to="/#about" onClick={close}><i className="fas fa-info-circle"></i>About us</Link>
@@ -91,6 +88,7 @@ const Header: React.FC<{ onLoginClick: () => void }> = ({ onLoginClick }) => {
                         </ul>
                     </div>
                     <NavLink to="/products">All products</NavLink>
+                    <Link to="/products?offer=1">Offers</Link>
                     <Link to="/#services">Services</Link>
                     <Link to="/#about">About us</Link>
                     <Link to="/#contact">Contact</Link>

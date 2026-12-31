@@ -1,9 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import api from '../api';
-import { INITIAL_PRODUCTS } from '../data/productsData';
 import type { ProductItem } from '../data/productsData';
 import { usePolling } from '../hooks/usePolling';
-import type { ChatMessage } from '../types';
+import type { ChatMessage, StaffAlert } from '../types';
 import { useAuth } from './AuthContext';
 import { ShopContext } from './useShop';
 
@@ -13,6 +12,18 @@ const readCart = (key: string): Saved[] => {
     try {
         const saved = JSON.parse(localStorage.getItem(key) || '[]');
         return Array.isArray(saved) ? saved.filter(i => i?.sku && i.quantity > 0).map(i => ({ sku: String(i.sku), quantity: Number(i.quantity) })) : [];
+    } catch {
+        return [];
+    }
+};
+
+const PRODUCTS_CACHE = 'rbotics_products_cache';
+
+/** Products from the last visit, shown while the server answers. Their stock may be out of date, so it is left out. */
+const cachedProducts = (): ProductItem[] => {
+    try {
+        const saved = JSON.parse(localStorage.getItem(PRODUCTS_CACHE) || '[]');
+        return Array.isArray(saved) ? saved.map(p => ({ ...p, stock: undefined })) : [];
     } catch {
         return [];
     }
@@ -38,7 +49,7 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const { currentUser, isStaff } = useAuth();
     const cartKey = currentUser ? `rbotics_cart_${currentUser.email || currentUser.mobile}` : GUEST_CART;
 
-    const [products, setProducts] = useState<ProductItem[]>(INITIAL_PRODUCTS);
+    const [products, setProducts] = useState<ProductItem[]>(cachedProducts);
     const [live, setLive] = useState(false);
     const [cartState, setCartState] = useState(() => ({ key: cartKey, items: loadCart(cartKey) }));
     const [messageState, setMessageState] = useState<{ userId?: string; list: ChatMessage[] }>({ list: [] });
@@ -52,6 +63,9 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const res = await api.get<{ products: ProductItem[] }>('/products');
         setProducts(res.data.products);
         setLive(true);
+        try {
+            localStorage.setItem(PRODUCTS_CACHE, JSON.stringify(res.data.products));
+        } catch { /* storage is full or blocked */ }
     }, []);
     usePolling(refreshProducts, live ? 60_000 : 8_000);
 
@@ -63,14 +77,21 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }, [userId]);
     usePolling(refreshMessages, chatOpen ? 5_000 : 20_000, hasInbox);
 
+    const [alertState, setAlertState] = useState<{ userId?: string; list: StaffAlert[] }>({ list: [] });
+    const refreshAlerts = useCallback(async () => {
+        const res = await api.get<{ notifications: StaffAlert[] }>('/notifications');
+        setAlertState({ userId, list: res.data.notifications });
+    }, [userId]);
+    usePolling(refreshAlerts, 15_000, !!userId && isStaff);
+
     const messages = useMemo(
         () => (hasInbox && messageState.userId === userId ? messageState.list : []),
         [hasInbox, messageState, userId],
     );
 
-    const markMessagesRead = useCallback(async () => {
-        await api.post('/messages/read');
-        setMessageState(s => ({ ...s, list: s.list.map(m => ({ ...m, read: true })) }));
+    const markMessagesRead = useCallback(async (id?: string) => {
+        await api.post('/messages/read', { id });
+        setMessageState(s => ({ ...s, list: s.list.map(m => (!id || m.id === id ? { ...m, read: true } : m)) }));
     }, []);
 
     const toast = useCallback((text: string, kind: 'success' | 'error' = 'success') => {
@@ -124,6 +145,7 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
             products, live, refreshProducts,
             cart, cartCount: cart.reduce((n, l) => n + l.quantity, 0), addToCart, setQuantity, clearCart: () => saveCart([]),
             messages, unread: messages.filter(m => !m.read && m.sender !== 'customer').length, refreshMessages, markMessagesRead,
+            alerts: isStaff && alertState.userId === userId ? alertState.list : [], refreshAlerts,
             chatOpen, setChatOpen, toast,
         }}>
             {children}

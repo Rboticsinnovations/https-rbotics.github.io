@@ -1,19 +1,20 @@
 import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useShop } from '../context/useShop';
-import { ALLOWED_CATEGORIES, searchProducts } from '../data/productsData';
+import { ALLOWED_CATEGORIES, discountPercent, searchProducts } from '../data/productsData';
 import ProductCard from './ProductCard';
 import { EmptyState } from './ui';
 
 /** Product list. Filters live in the URL, so a filtered page can be shared or bookmarked. */
 const Products: React.FC = () => {
-    const { products } = useShop();
+    const { products, live } = useShop();
     const [params, setParams] = useSearchParams();
     const [showFilters, setShowFilters] = useState(false);
     const category = params.get('category') ?? '';
     const type = params.get('type') ?? '';
     const query = params.get('q') ?? '';
     const sort = params.get('sort') ?? '';
+    const onOffer = params.get('offer') === '1';
     const inStock = params.get('stock') === '1';
 
     const update = (changes: Record<string, string>) => setParams(prev => {
@@ -29,7 +30,7 @@ const Products: React.FC = () => {
     const inCategory = category ? found.filter(p => p.category === category) : found;
     const types = category ? [...new Set(inCategory.map(p => p.subSubCategory))].filter(Boolean).sort() : [];
     const list = inCategory
-        .filter(p => (!type || p.subSubCategory === type) && (!inStock || p.stock !== 0))
+        .filter(p => (!type || p.subSubCategory === type) && (!inStock || p.stock !== 0) && (!onOffer || discountPercent(p) > 0))
         .sort((a, b) => sort === 'low' ? a.price - b.price : sort === 'high' ? b.price - a.price : sort === 'rating' ? b.rating - a.rating : 0);
 
     return (
@@ -49,6 +50,10 @@ const Products: React.FC = () => {
                                 </button>
                             ))}
                             <hr />
+                            <label className="form-check mb-2">
+                                <input type="checkbox" className="form-check-input" checked={onOffer} onChange={e => update({ offer: e.target.checked ? '1' : '' })} />
+                                <span className="form-check-label small">Offers only</span>
+                            </label>
                             <label className="form-check mb-0">
                                 <input type="checkbox" className="form-check-input" checked={inStock} onChange={e => update({ stock: e.target.checked ? '1' : '' })} />
                                 <span className="form-check-label small">In stock only</span>
@@ -59,7 +64,7 @@ const Products: React.FC = () => {
                     <div className="col-lg-9">
                         <div className="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
                             <div>
-                                <h1 className="page-title">{query ? `Results for “${query}”` : category || 'All products'}</h1>
+                                <h1 className="page-title">{query ? `Results for “${query}”` : category || (onOffer ? 'Offers' : 'All products')}</h1>
                                 <span className="muted small">{list.length} {list.length === 1 ? 'product' : 'products'}</span>
                                 {query && <button type="button" className="btn btn-link btn-sm" onClick={() => update({ q: '' })}>Clear search</button>}
                             </div>
@@ -77,7 +82,12 @@ const Products: React.FC = () => {
                                 ))}
                             </div>
                         )}
-                        {list.length === 0 ? (
+                        {products.length === 0 ? (
+                            <div className="panel">
+                                {live ? <EmptyState icon="fa-store" title="New products are coming soon"><p className="mb-0">Need something now? Email <a href="mailto:sales@rbotics.in">sales@rbotics.in</a>.</p></EmptyState>
+                                    : <EmptyState icon="fa-spinner fa-spin" title="Loading products…">This can take up to a minute.</EmptyState>}
+                            </div>
+                        ) : list.length === 0 ? (
                             <div className="panel">
                                 <EmptyState icon="fa-search" title="No products found">
                                     <p>Try another word, or remove a filter.</p>

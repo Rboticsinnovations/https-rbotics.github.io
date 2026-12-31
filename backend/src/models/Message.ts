@@ -11,6 +11,7 @@ const messageSchema = new mongoose.Schema(
         text: { type: String, required: true, maxlength: 2000 },
         order: { type: mongoose.Schema.Types.ObjectId, ref: 'Order' },
         orderNumber: String,
+        edited: { type: Boolean, default: false },
         readByCustomer: { type: Boolean, default: false },
         readByAdmin: { type: Boolean, default: false },
     },
@@ -25,6 +26,7 @@ export const toPublicMessage = (m: any) => ({
     text: m.text,
     orderId: m.order ? String(m.order) : undefined,
     orderNumber: m.orderNumber,
+    edited: !!m.edited,
     read: m.readByCustomer,
     createdAt: m.createdAt,
 });

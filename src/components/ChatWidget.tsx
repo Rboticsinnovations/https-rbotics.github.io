@@ -41,7 +41,7 @@ const ChatWidget: React.FC<{ onRequestLogin: () => void }> = ({ onRequestLogin }
                 <div><strong>RBOTICS support</strong><div className="tiny" style={{ color: '#b9ced4' }}>Order updates and help</div></div>
                 <button type="button" className="btn-close btn-close-white" aria-label="Close chat" onClick={() => setChatOpen(false)}></button>
             </div>
-            <ChatLog messages={messages} me="customer" onSend={send} empty="Ask us anything about a product or your order." onOpenOrder={() => setChatOpen(false)} />
+            <ChatLog messages={messages} me="customer" onSend={send} onChanged={refreshMessages} empty="Ask us anything about a product or your order." onOpenOrder={() => setChatOpen(false)} />
         </div>
     );
 };

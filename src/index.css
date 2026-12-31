@@ -222,6 +222,41 @@ section[id], [id='reviews'] { scroll-margin-top: 130px; }
 .bubble time { display: block; font-size: 0.7rem; opacity: 0.8; margin-top: 0.2rem; }
 .chat-form { display: flex; gap: 0.5rem; padding: 0.75rem; border-top: 1px solid var(--line); background: #fff; }
 
+.bubble-foot { display: flex; flex-wrap: wrap; gap: 0.6rem; font-size: 0.72rem; margin-top: 0.2rem; }
+.bubble-foot button { border: 0; background: none; padding: 0; color: inherit; font-weight: 600; text-decoration: underline; }
+.chat-editing { display: flex; padding: 0.45rem 0.85rem; background: var(--teal-soft); color: var(--teal-dark); font-size: 0.82rem; font-weight: 600; }
+
+/* ---- Notifications ---- */
+.bell { position: relative; }
+.bell-panel { position: absolute; right: 0; top: calc(100% + 8px); z-index: 1050; width: 350px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-lg); overflow: hidden; }
+.bell-list { max-height: min(420px, 60vh); overflow-y: auto; }
+.bell-item { display: flex; gap: 0.75rem; width: 100%; padding: 0.75rem 1rem; border: 0; border-bottom: 1px solid var(--line); background: #fff; color: var(--text); text-align: left; font-size: 0.88rem; }
+.bell-item.new { background: var(--teal-soft); }
+.bell-item.new .icon-box { background: #fff; }
+.bell-item:hover { background: var(--bg); }
+.bell-item strong { display: block; color: var(--ink); }
+.bell-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+@media (max-width: 575px) { .bell-panel { position: fixed; left: 0.75rem; right: 0.75rem; top: 64px; width: auto; } }
+
+/* ---- Moving offers ---- */
+.offer-strip { background: #fff; border-bottom: 1px solid var(--line); padding: 0.9rem 0 1rem; }
+.strip-button { width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 50%; background: #fff; color: var(--teal); font-size: 0.7rem; }
+.offer-window { overflow: hidden; }
+.offer-track { display: flex; width: max-content; margin: 0 auto; }
+.offer-track.moves { margin: 0; animation: offer-move 40s linear infinite; }
+.offer-window:hover .offer-track, .offer-window:focus-within .offer-track, .offer-track.paused { animation-play-state: paused; }
+@keyframes offer-move { to { transform: translateX(-50%); } }
+.offer-card { display: flex; align-items: center; gap: 0.85rem; width: 310px; margin-right: 0.9rem; padding: 0.7rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--text); text-decoration: none; }
+.offer-card:hover { border-color: var(--teal-bright); box-shadow: var(--shadow); }
+.offer-info { display: grid; gap: 0.2rem; min-width: 0; }
+.offer-name { color: var(--ink); font-weight: 600; font-size: 0.86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 575px) { .offer-card { width: 270px; } }
+@media (prefers-reduced-motion: reduce) {
+  .offer-track.moves { animation: none; }
+  .offer-window { overflow-x: auto; }
+  .offer-card[aria-hidden], .strip-pause { display: none; }
+}
+
 /* ---- Overlays ---- */
 .overlay { position: fixed; inset: 0; z-index: 1060; background: rgba(9, 28, 35, 0.6); display: grid; place-items: center; padding: 1rem; overflow-y: auto; }
 .dialog { position: relative; width: 100%; background: #fff; border-radius: 16px; padding: 1.6rem; box-shadow: var(--shadow-lg); }
@@ -241,6 +276,11 @@ section[id], [id='reviews'] { scroll-margin-top: 130px; }
 .site-footer a:hover, .site-footer button:hover { color: #fff; }
 
 /* ---- Admin ---- */
+.form-section { font-size: 0.95rem; margin: 0.75rem 0 0; padding-top: 1rem; border-top: 1px solid var(--line); }
+.photo-tile { position: relative; width: 112px; text-align: center; }
+.photo-tile img { width: 112px; height: 112px; object-fit: contain; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.photo-tile .remove { position: absolute; top: -8px; right: -8px; width: 28px; height: 28px; border: 1px solid var(--line); border-radius: 50%; background: #fff; color: var(--red); }
+.photo-add.product { width: 112px; height: 112px; }
 .admin { display: grid; grid-template-columns: 236px 1fr; min-height: 100vh; }
 .admin-side { background: var(--ink); padding: 1.25rem 0.85rem; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 0.2rem; overflow-y: auto; }
 .admin-side .title { color: #fff; font: 700 1.05rem 'Montserrat', sans-serif; padding: 0 0.7rem 1rem; }

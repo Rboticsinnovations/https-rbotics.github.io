@@ -6,9 +6,9 @@ import { Product } from '../models/Product';
 import { Review } from '../models/Review';
 import { User } from '../models/User';
 import { HttpError, num, str } from '../utils/input';
+import { readPhoto } from '../utils/photo';
 
 const MAX_PHOTOS = 3;
-const MAX_PHOTO_BYTES = 700 * 1024;
 
 const toPublicReview = (r: any) => ({
     id: String(r._id),
@@ -20,18 +20,6 @@ const toPublicReview = (r: any) => ({
     photos: Array.from({ length: r.photoCount }, (_, i) => `/reviews/${r._id}/photos/${i}`),
     createdAt: r.createdAt,
 });
-
-/** Accept only real JPEG / PNG / WebP data, judged by the file's own bytes. */
-const readPhoto = (value: unknown) => {
-    const match = typeof value === 'string' ? /^data:image\/(?:jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(value) : null;
-    if (!match) throw new HttpError(400, 'Photos must be JPG, PNG or WebP images');
-    const data = Buffer.from(match[1], 'base64');
-    if (data.length > MAX_PHOTO_BYTES) throw new HttpError(400, 'A photo is too large');
-    if (data.subarray(0, 3).toString('hex') === 'ffd8ff') return { type: 'image/jpeg', data };
-    if (data.subarray(0, 4).toString('hex') === '89504e47') return { type: 'image/png', data };
-    if (data.subarray(0, 4).toString('latin1') === 'RIFF' && data.subarray(8, 12).toString('latin1') === 'WEBP') return { type: 'image/webp', data };
-    throw new HttpError(400, 'Photos must be JPG, PNG or WebP images');
-};
 
 const updateProductRating = async (sku: string) => {
     const [stats] = await Review.aggregate([{ $match: { sku } }, { $group: { _id: null, rating: { $avg: '$rating' }, count: { $sum: 1 } } }]);

@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { photoUrl } from '../api';
 import { useShop } from '../context/useShop';
 import { searchProducts } from '../data/productsData';
 import type { ProductItem } from '../data/productsData';
@@ -125,7 +126,7 @@ const HeaderSearch: React.FC<HeaderSearchProps> = ({ onDone, autoFocus }) => {
                                 >
                                     <div className="flex-shrink-0 bg-light rounded-2 d-flex align-items-center justify-content-center" style={{ width: 40, height: 40 }}>
                                         {p.images?.[0]
-                                            ? <img src={p.images?.[0]} alt="" style={{ maxWidth: 36, maxHeight: 36, objectFit: 'contain' }} />
+                                            ? <img src={photoUrl(p.images[0])} alt="" style={{ maxWidth: 36, maxHeight: 36, objectFit: 'contain' }} />
                                             : <i className="fas fa-microchip text-primary opacity-75"></i>}
                                     </div>
                                     <div className="flex-grow-1" style={{ minWidth: 0 }}>

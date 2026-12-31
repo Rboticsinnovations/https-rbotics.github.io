@@ -45,8 +45,20 @@ export interface ChatMessage {
     text: string;
     orderId?: string;
     orderNumber?: string;
+    edited: boolean;
     read: boolean;
     createdAt: string;
+}
+
+/** Something staff should look at: an order to approve or an unread chat. */
+export interface StaffAlert {
+    id: string;
+    kind: 'order' | 'chat';
+    title: string;
+    text: string;
+    at: string;
+    count: number;
+    userId?: string;
 }
 
 export const STATUS_LABEL: Record<OrderStatus, string> = {

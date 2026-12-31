@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useShop } from '../context/useShop';
+import { photoUrl } from '../api';
+import { discountPercent } from '../data/productsData';
 import type { ProductItem } from '../data/productsData';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { rupees } from '../types';
@@ -17,7 +19,7 @@ const Detail: React.FC<{ product: ProductItem }> = ({ product: p }) => {
 
     const images = p.images ?? [];
     const soldOut = p.stock === 0;
-    const saving = p.originalPrice && p.originalPrice > p.price ? p.originalPrice - p.price : 0;
+    const off = discountPercent(p);
     const specs = ([
         ['Voltage', p.voltage], ['Capacity', p.capacity], ['Discharge rate', p.dischargeRate], ['Connector', p.connector],
         ['Built-in BMS', p.hasBms === undefined ? undefined : p.hasBms ? 'Yes' : 'No'], ['Weight', p.weight], ['Brand', p.brand], ['SKU', p.sku],
@@ -39,7 +41,7 @@ const Detail: React.FC<{ product: ProductItem }> = ({ product: p }) => {
                         {images.length > 1 && (
                             <div className="d-flex flex-wrap gap-2 mt-3">
                                 {images.map((src, i) => (
-                                    <button key={src} type="button" className={`thumb ${i === photo ? 'active' : ''}`} aria-label={`Show photo ${i + 1}`} onClick={() => setPhoto(i)}><img src={src} alt="" /></button>
+                                    <button key={src} type="button" className={`thumb ${i === photo ? 'active' : ''}`} aria-label={`Show photo ${i + 1}`} onClick={() => setPhoto(i)}><img src={photoUrl(src)} alt="" /></button>
                                 ))}
                             </div>
                         )}
@@ -49,7 +51,7 @@ const Detail: React.FC<{ product: ProductItem }> = ({ product: p }) => {
                         {p.reviewsCount > 0 && <a href="#reviews" className="text-decoration-none small"><Stars rating={p.rating} /> {p.rating.toFixed(1)} ({p.reviewsCount} {p.reviewsCount === 1 ? 'review' : 'reviews'})</a>}
                         <div className="my-3">
                             <span className="price" style={{ fontSize: '2rem' }}>{rupees(p.price)}</span>{' '}
-                            {saving > 0 && <><span className="price-old">{rupees(p.originalPrice!)}</span> <span className="price-off">You save {rupees(saving)}</span></>}
+                            {off > 0 && <><span className="price-old">{rupees(p.originalPrice!)}</span> <span className="price-off">{off}% off, you save {rupees(p.originalPrice! - p.price)}</span></>}
                             <div className="muted small">Price includes GST. Free delivery on orders above ₹999.</div>
                         </div>
                         <div className="mb-3"><StockPill stock={p.stock} /></div>

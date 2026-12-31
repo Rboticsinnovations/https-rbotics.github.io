@@ -13,6 +13,7 @@ import Header from './components/Header';
 import Hero from './components/Hero';
 import HomeShop from './components/HomeShop';
 import LoginPage from './components/LoginPage';
+import OfferStrip from './components/OfferStrip';
 import OrderDetail from './components/OrderDetail';
 import OrdersPage from './components/OrdersPage';
 import ProductDetail from './components/ProductDetail';
@@ -64,7 +65,7 @@ function AppContent() {
       <Header onLoginClick={requestLogin} />
       <main className="flex-grow-1">
         <Routes>
-          <Route path="/" element={<><PublicMeta path="/" /><Hero /><HomeShop /><Services /><About /><Contact /></>} />
+          <Route path="/" element={<><PublicMeta path="/" /><OfferStrip /><Hero /><HomeShop /><Services /><About /><Contact /></>} />
           <Route path="/products" element={<><PublicMeta path="/products" /><Products /></>} />
           <Route path="/products/:sku" element={<ProductDetail />} />
           <Route path="/cart" element={<CartPage onRequestLogin={requestLogin} />} />
